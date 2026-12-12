@@ -1,0 +1,1236 @@
+{
+  "description": "discovery caps the list at 100 entries and sorts children by directory name",
+  "fixtures": {
+    "candidateCount": 106,
+    "cap": 100,
+    "expectedShape": "root + repo-000..repo-098 (100 entries total); repo-099..repo-104 and zzz-not-a-repo are dropped by the cap",
+    "layout": "fixture-root/ + repo-000..repo-104 (repo-000..002 real, rest only an empty .git dir) + zzz-not-a-repo/"
+  },
+  "observations": [
+    {
+      "call": "GET /api/repos",
+      "id": "repos",
+      "result": {
+        "body": {
+          "repos": [
+            {
+              "branch": "main",
+              "id": "fixture-root",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "fixture-root",
+              "path": "<ROOT>/repos-cap/fixture-root"
+            },
+            {
+              "branch": "main",
+              "id": "repo-000",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:20:20Z",
+                "sha": "a558125631de6218f6ef765b3c22bafe7399fea5",
+                "subject": "repo-000 initial"
+              },
+              "name": "repo-000",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-000"
+            },
+            {
+              "branch": "main",
+              "id": "repo-001",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:21:20Z",
+                "sha": "85d8d79cf8636cd53f298c1223d4841476dead8c",
+                "subject": "repo-001 initial"
+              },
+              "name": "repo-001",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-001"
+            },
+            {
+              "branch": "main",
+              "id": "repo-002",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:22:20Z",
+                "sha": "2fed7785a747380901eb1576006350ef3e07ba9d",
+                "subject": "repo-002 initial"
+              },
+              "name": "repo-002",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-002"
+            },
+            {
+              "branch": "main",
+              "id": "repo-003",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-003",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-003"
+            },
+            {
+              "branch": "main",
+              "id": "repo-004",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-004",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-004"
+            },
+            {
+              "branch": "main",
+              "id": "repo-005",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-005",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-005"
+            },
+            {
+              "branch": "main",
+              "id": "repo-006",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-006",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-006"
+            },
+            {
+              "branch": "main",
+              "id": "repo-007",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-007",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-007"
+            },
+            {
+              "branch": "main",
+              "id": "repo-008",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-008",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-008"
+            },
+            {
+              "branch": "main",
+              "id": "repo-009",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-009",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-009"
+            },
+            {
+              "branch": "main",
+              "id": "repo-010",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-010",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-010"
+            },
+            {
+              "branch": "main",
+              "id": "repo-011",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-011",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-011"
+            },
+            {
+              "branch": "main",
+              "id": "repo-012",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-012",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-012"
+            },
+            {
+              "branch": "main",
+              "id": "repo-013",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-013",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-013"
+            },
+            {
+              "branch": "main",
+              "id": "repo-014",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-014",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-014"
+            },
+            {
+              "branch": "main",
+              "id": "repo-015",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-015",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-015"
+            },
+            {
+              "branch": "main",
+              "id": "repo-016",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-016",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-016"
+            },
+            {
+              "branch": "main",
+              "id": "repo-017",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-017",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-017"
+            },
+            {
+              "branch": "main",
+              "id": "repo-018",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-018",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-018"
+            },
+            {
+              "branch": "main",
+              "id": "repo-019",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-019",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-019"
+            },
+            {
+              "branch": "main",
+              "id": "repo-020",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-020",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-020"
+            },
+            {
+              "branch": "main",
+              "id": "repo-021",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-021",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-021"
+            },
+            {
+              "branch": "main",
+              "id": "repo-022",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-022",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-022"
+            },
+            {
+              "branch": "main",
+              "id": "repo-023",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-023",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-023"
+            },
+            {
+              "branch": "main",
+              "id": "repo-024",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-024",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-024"
+            },
+            {
+              "branch": "main",
+              "id": "repo-025",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-025",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-025"
+            },
+            {
+              "branch": "main",
+              "id": "repo-026",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-026",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-026"
+            },
+            {
+              "branch": "main",
+              "id": "repo-027",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-027",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-027"
+            },
+            {
+              "branch": "main",
+              "id": "repo-028",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-028",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-028"
+            },
+            {
+              "branch": "main",
+              "id": "repo-029",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-029",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-029"
+            },
+            {
+              "branch": "main",
+              "id": "repo-030",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-030",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-030"
+            },
+            {
+              "branch": "main",
+              "id": "repo-031",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-031",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-031"
+            },
+            {
+              "branch": "main",
+              "id": "repo-032",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-032",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-032"
+            },
+            {
+              "branch": "main",
+              "id": "repo-033",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-033",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-033"
+            },
+            {
+              "branch": "main",
+              "id": "repo-034",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-034",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-034"
+            },
+            {
+              "branch": "main",
+              "id": "repo-035",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-035",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-035"
+            },
+            {
+              "branch": "main",
+              "id": "repo-036",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-036",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-036"
+            },
+            {
+              "branch": "main",
+              "id": "repo-037",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-037",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-037"
+            },
+            {
+              "branch": "main",
+              "id": "repo-038",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-038",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-038"
+            },
+            {
+              "branch": "main",
+              "id": "repo-039",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-039",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-039"
+            },
+            {
+              "branch": "main",
+              "id": "repo-040",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-040",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-040"
+            },
+            {
+              "branch": "main",
+              "id": "repo-041",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-041",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-041"
+            },
+            {
+              "branch": "main",
+              "id": "repo-042",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-042",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-042"
+            },
+            {
+              "branch": "main",
+              "id": "repo-043",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-043",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-043"
+            },
+            {
+              "branch": "main",
+              "id": "repo-044",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-044",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-044"
+            },
+            {
+              "branch": "main",
+              "id": "repo-045",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-045",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-045"
+            },
+            {
+              "branch": "main",
+              "id": "repo-046",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-046",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-046"
+            },
+            {
+              "branch": "main",
+              "id": "repo-047",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-047",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-047"
+            },
+            {
+              "branch": "main",
+              "id": "repo-048",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-048",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-048"
+            },
+            {
+              "branch": "main",
+              "id": "repo-049",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-049",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-049"
+            },
+            {
+              "branch": "main",
+              "id": "repo-050",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-050",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-050"
+            },
+            {
+              "branch": "main",
+              "id": "repo-051",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-051",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-051"
+            },
+            {
+              "branch": "main",
+              "id": "repo-052",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-052",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-052"
+            },
+            {
+              "branch": "main",
+              "id": "repo-053",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-053",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-053"
+            },
+            {
+              "branch": "main",
+              "id": "repo-054",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-054",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-054"
+            },
+            {
+              "branch": "main",
+              "id": "repo-055",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-055",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-055"
+            },
+            {
+              "branch": "main",
+              "id": "repo-056",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-056",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-056"
+            },
+            {
+              "branch": "main",
+              "id": "repo-057",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-057",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-057"
+            },
+            {
+              "branch": "main",
+              "id": "repo-058",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-058",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-058"
+            },
+            {
+              "branch": "main",
+              "id": "repo-059",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-059",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-059"
+            },
+            {
+              "branch": "main",
+              "id": "repo-060",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-060",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-060"
+            },
+            {
+              "branch": "main",
+              "id": "repo-061",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-061",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-061"
+            },
+            {
+              "branch": "main",
+              "id": "repo-062",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-062",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-062"
+            },
+            {
+              "branch": "main",
+              "id": "repo-063",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-063",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-063"
+            },
+            {
+              "branch": "main",
+              "id": "repo-064",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-064",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-064"
+            },
+            {
+              "branch": "main",
+              "id": "repo-065",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-065",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-065"
+            },
+            {
+              "branch": "main",
+              "id": "repo-066",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-066",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-066"
+            },
+            {
+              "branch": "main",
+              "id": "repo-067",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-067",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-067"
+            },
+            {
+              "branch": "main",
+              "id": "repo-068",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-068",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-068"
+            },
+            {
+              "branch": "main",
+              "id": "repo-069",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-069",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-069"
+            },
+            {
+              "branch": "main",
+              "id": "repo-070",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-070",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-070"
+            },
+            {
+              "branch": "main",
+              "id": "repo-071",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-071",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-071"
+            },
+            {
+              "branch": "main",
+              "id": "repo-072",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-072",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-072"
+            },
+            {
+              "branch": "main",
+              "id": "repo-073",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-073",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-073"
+            },
+            {
+              "branch": "main",
+              "id": "repo-074",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-074",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-074"
+            },
+            {
+              "branch": "main",
+              "id": "repo-075",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-075",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-075"
+            },
+            {
+              "branch": "main",
+              "id": "repo-076",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-076",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-076"
+            },
+            {
+              "branch": "main",
+              "id": "repo-077",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-077",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-077"
+            },
+            {
+              "branch": "main",
+              "id": "repo-078",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-078",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-078"
+            },
+            {
+              "branch": "main",
+              "id": "repo-079",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-079",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-079"
+            },
+            {
+              "branch": "main",
+              "id": "repo-080",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-080",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-080"
+            },
+            {
+              "branch": "main",
+              "id": "repo-081",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-081",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-081"
+            },
+            {
+              "branch": "main",
+              "id": "repo-082",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-082",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-082"
+            },
+            {
+              "branch": "main",
+              "id": "repo-083",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-083",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-083"
+            },
+            {
+              "branch": "main",
+              "id": "repo-084",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-084",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-084"
+            },
+            {
+              "branch": "main",
+              "id": "repo-085",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-085",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-085"
+            },
+            {
+              "branch": "main",
+              "id": "repo-086",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-086",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-086"
+            },
+            {
+              "branch": "main",
+              "id": "repo-087",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-087",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-087"
+            },
+            {
+              "branch": "main",
+              "id": "repo-088",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-088",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-088"
+            },
+            {
+              "branch": "main",
+              "id": "repo-089",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-089",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-089"
+            },
+            {
+              "branch": "main",
+              "id": "repo-090",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-090",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-090"
+            },
+            {
+              "branch": "main",
+              "id": "repo-091",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-091",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-091"
+            },
+            {
+              "branch": "main",
+              "id": "repo-092",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-092",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-092"
+            },
+            {
+              "branch": "main",
+              "id": "repo-093",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-093",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-093"
+            },
+            {
+              "branch": "main",
+              "id": "repo-094",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-094",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-094"
+            },
+            {
+              "branch": "main",
+              "id": "repo-095",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-095",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-095"
+            },
+            {
+              "branch": "main",
+              "id": "repo-096",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-096",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-096"
+            },
+            {
+              "branch": "main",
+              "id": "repo-097",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-097",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-097"
+            },
+            {
+              "branch": "main",
+              "id": "repo-098",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:19:20Z",
+                "sha": "f9d41d9c9681906a73b44de0dfcffdb47670be55",
+                "subject": "Root"
+              },
+              "name": "repo-098",
+              "path": "<ROOT>/repos-cap/fixture-root/repo-098"
+            }
+          ]
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "count + first/last id + excluded ids",
+      "id": "repos:shape",
+      "result": {
+        "count": 100,
+        "firstId": "fixture-root",
+        "includesPlainDir": false,
+        "includesRepo100": false,
+        "includesRoot": true,
+        "lastId": "repo-098"
+      }
+    }
+  ],
+  "scenario": "repos-cap",
+  "schemaVersion": 1
+}

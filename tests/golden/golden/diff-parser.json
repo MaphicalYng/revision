@@ -1,0 +1,542 @@
+{
+  "description": "pure parser fixtures: quoting, renames, binary, mode-only, no-newline, side-by-side rows and word spans",
+  "fixtures": {},
+  "observations": [
+    {
+      "call": "parseGitDiff(<simple>)",
+      "id": "parser:simple",
+      "result": [
+        {
+          "binary": false,
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "line one",
+                  "type": "ctx"
+                },
+                {
+                  "text": "old line",
+                  "type": "del"
+                },
+                {
+                  "text": "new line",
+                  "type": "add"
+                },
+                {
+                  "text": "line three",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 3,
+              "newStart": 1,
+              "oldCount": 3,
+              "oldStart": 1
+            }
+          ],
+          "newPath": "a.txt",
+          "oldPath": "a.txt",
+          "status": "modified"
+        }
+      ]
+    },
+    {
+      "call": "parseGitDiff(<added>)",
+      "id": "parser:added",
+      "result": [
+        {
+          "binary": false,
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "first",
+                  "type": "add"
+                },
+                {
+                  "text": "second",
+                  "type": "add"
+                }
+              ],
+              "newCount": 2,
+              "newStart": 1,
+              "oldCount": 0,
+              "oldStart": 0
+            }
+          ],
+          "newPath": "added.txt",
+          "oldPath": "added.txt",
+          "status": "added"
+        }
+      ]
+    },
+    {
+      "call": "parseGitDiff(<deleted>)",
+      "id": "parser:deleted",
+      "result": [
+        {
+          "binary": false,
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "only line",
+                  "type": "del"
+                }
+              ],
+              "newCount": 0,
+              "newStart": 0,
+              "oldCount": 1,
+              "oldStart": 1
+            }
+          ],
+          "newPath": "gone.txt",
+          "oldPath": "gone.txt",
+          "status": "deleted"
+        }
+      ]
+    },
+    {
+      "call": "parseGitDiff(<quoted>)",
+      "id": "parser:quoted",
+      "result": [
+        {
+          "binary": false,
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "tabbed",
+                  "type": "add"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 0,
+              "oldStart": 0
+            }
+          ],
+          "newPath": "\"b/tab\\tinside.txt\"\t",
+          "oldPath": "/dev/null\t",
+          "status": "added"
+        }
+      ]
+    },
+    {
+      "call": "parseGitDiff(<octalQuoted>)",
+      "id": "parser:octalQuoted",
+      "result": [
+        {
+          "binary": false,
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "cjk",
+                  "type": "add"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 0,
+              "oldStart": 0
+            }
+          ],
+          "newPath": "\"b/\\344\\270\\255.txt\"\t",
+          "oldPath": "/dev/null\t",
+          "status": "added"
+        }
+      ]
+    },
+    {
+      "call": "parseGitDiff(<rename>)",
+      "id": "parser:rename",
+      "result": [
+        {
+          "binary": false,
+          "hunks": [],
+          "newPath": "new name.txt",
+          "oldPath": "old name.txt",
+          "status": "renamed"
+        }
+      ]
+    },
+    {
+      "call": "parseGitDiff(<renameWithEdit>)",
+      "id": "parser:renameWithEdit",
+      "result": [
+        {
+          "binary": false,
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "keep",
+                  "type": "ctx"
+                },
+                {
+                  "text": "before",
+                  "type": "del"
+                },
+                {
+                  "text": "after",
+                  "type": "add"
+                }
+              ],
+              "newCount": 2,
+              "newStart": 1,
+              "oldCount": 2,
+              "oldStart": 1
+            }
+          ],
+          "newPath": "new.txt",
+          "oldPath": "old.txt",
+          "status": "renamed"
+        }
+      ]
+    },
+    {
+      "call": "parseGitDiff(<binary>)",
+      "id": "parser:binary",
+      "result": [
+        {
+          "binary": true,
+          "hunks": [],
+          "newPath": "blob.bin",
+          "oldPath": "blob.bin",
+          "status": "modified"
+        }
+      ]
+    },
+    {
+      "call": "parseGitDiff(<binaryPatch>)",
+      "id": "parser:binaryPatch",
+      "result": [
+        {
+          "binary": true,
+          "hunks": [],
+          "newPath": "patch.bin",
+          "oldPath": "patch.bin",
+          "status": "modified"
+        }
+      ]
+    },
+    {
+      "call": "parseGitDiff(<modeOnly>)",
+      "id": "parser:modeOnly",
+      "result": [
+        {
+          "binary": false,
+          "hunks": [],
+          "newPath": "script.sh",
+          "oldPath": "script.sh",
+          "status": "modified"
+        }
+      ]
+    },
+    {
+      "call": "parseGitDiff(<noNewline>)",
+      "id": "parser:noNewline",
+      "result": [
+        {
+          "binary": false,
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "old tail\n\\ No newline at end of file",
+                  "type": "del"
+                },
+                {
+                  "text": "new tail\n\\ No newline at end of file",
+                  "type": "add"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 1,
+              "oldStart": 1
+            }
+          ],
+          "newPath": "nonl.txt",
+          "oldPath": "nonl.txt",
+          "status": "modified"
+        }
+      ]
+    },
+    {
+      "call": "parseGitDiff(<singleLineHunk>)",
+      "id": "parser:singleLineHunk",
+      "result": [
+        {
+          "binary": false,
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "a",
+                  "type": "del"
+                },
+                {
+                  "text": "b",
+                  "type": "add"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 1,
+              "oldStart": 1
+            }
+          ],
+          "newPath": "one.txt",
+          "oldPath": "one.txt",
+          "status": "modified"
+        }
+      ]
+    },
+    {
+      "call": "parseGitDiff(<multiFile>)",
+      "id": "parser:multiFile",
+      "result": [
+        {
+          "binary": false,
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "a",
+                  "type": "del"
+                },
+                {
+                  "text": "b",
+                  "type": "add"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 1,
+              "oldStart": 1
+            }
+          ],
+          "newPath": "one.txt",
+          "oldPath": "one.txt",
+          "status": "modified"
+        },
+        {
+          "binary": false,
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "c",
+                  "type": "add"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 0,
+              "oldStart": 0
+            }
+          ],
+          "newPath": "two.txt",
+          "oldPath": "two.txt",
+          "status": "added"
+        }
+      ]
+    },
+    {
+      "call": "parseGitDiff(<crlf>)",
+      "id": "parser:crlf",
+      "result": [
+        {
+          "binary": false,
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "left",
+                  "type": "del"
+                },
+                {
+                  "text": "right",
+                  "type": "add"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 1,
+              "oldStart": 1
+            }
+          ],
+          "newPath": "crlf.txt",
+          "oldPath": "crlf.txt",
+          "status": "modified"
+        }
+      ]
+    },
+    {
+      "call": "parseGitDiff(<combined>)",
+      "id": "parser:combined",
+      "result": []
+    },
+    {
+      "call": "parseGitDiff(<empty>)",
+      "id": "parser:empty",
+      "result": []
+    },
+    {
+      "call": "parseGitDiff(<garbage>)",
+      "id": "parser:garbage",
+      "result": []
+    },
+    {
+      "call": "toSideBySide(parseGitDiff(<simple>).hunks)",
+      "id": "parser:rows-simple",
+      "result": [
+        {
+          "newNo": 1,
+          "newText": "line one",
+          "oldNo": 1,
+          "oldText": "line one",
+          "paired": false
+        },
+        {
+          "newNo": 2,
+          "newText": "new line",
+          "oldNo": 2,
+          "oldText": "old line",
+          "paired": true
+        },
+        {
+          "newNo": 3,
+          "newText": "line three",
+          "oldNo": 3,
+          "oldText": "line three",
+          "paired": false
+        }
+      ]
+    },
+    {
+      "call": "countChanges(<simple>.hunks)",
+      "id": "parser:counts-simple",
+      "result": {
+        "additions": 1,
+        "deletions": 1
+      }
+    },
+    {
+      "call": "toSideBySide(<paired>.hunks)",
+      "id": "parser:rows-paired",
+      "result": [
+        {
+          "newNo": 1,
+          "newText": "new one",
+          "oldNo": 1,
+          "oldText": "old one",
+          "paired": true
+        },
+        {
+          "newNo": 2,
+          "newText": "new two",
+          "oldNo": 2,
+          "oldText": "old two",
+          "paired": true
+        },
+        {
+          "newNo": 3,
+          "newText": "context",
+          "oldNo": 3,
+          "oldText": "context",
+          "paired": false
+        },
+        {
+          "newNo": 4,
+          "newText": "extra",
+          "oldNo": null,
+          "oldText": null,
+          "paired": false
+        }
+      ]
+    },
+    {
+      "call": "countChanges(<paired>.hunks)",
+      "id": "parser:counts-paired",
+      "result": {
+        "additions": 3,
+        "deletions": 2
+      }
+    },
+    {
+      "call": "wordSpans(\"same text\", \"same text\")",
+      "id": "words:identical",
+      "result": null
+    },
+    {
+      "call": "wordSpans(\"a  b\", \"a b\")",
+      "id": "words:whitespace-only",
+      "result": {
+        "aMid": "  ",
+        "aPre": "a",
+        "aSuf": "b",
+        "bMid": " ",
+        "bPre": "a",
+        "bSuf": "b"
+      }
+    },
+    {
+      "call": "wordSpans(\"const value = 1;\", \"const value = 2;\")",
+      "id": "words:inline-word",
+      "result": {
+        "aMid": "1",
+        "aPre": "const value = ",
+        "aSuf": ";",
+        "bMid": "2",
+        "bPre": "const value = ",
+        "bSuf": ";"
+      }
+    },
+    {
+      "call": "wordSpans(\"prefix rest\", \"prefix more\")",
+      "id": "words:prefix-only",
+      "result": {
+        "aMid": "rest",
+        "aPre": "prefix ",
+        "aSuf": "",
+        "bMid": "more",
+        "bPre": "prefix ",
+        "bSuf": ""
+      }
+    },
+    {
+      "call": "wordSpans(\"start middle\", \"extra middle\")",
+      "id": "words:suffix-only",
+      "result": {
+        "aMid": "start",
+        "aPre": "",
+        "aSuf": " middle",
+        "bMid": "extra",
+        "bPre": "",
+        "bSuf": " middle"
+      }
+    },
+    {
+      "call": "wordSpans(\"中文内容甲\", \"中文内容乙\")",
+      "id": "words:cjk",
+      "result": {
+        "aMid": "甲",
+        "aPre": "中文内容",
+        "aSuf": "",
+        "bMid": "乙",
+        "bPre": "中文内容",
+        "bSuf": ""
+      }
+    },
+    {
+      "call": "wordSpans(\"\", \"text\")",
+      "id": "words:empty-vs-text",
+      "result": null
+    }
+  ],
+  "scenario": "diff-parser",
+  "schemaVersion": 1
+}

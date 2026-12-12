@@ -1,0 +1,44 @@
+[package]
+name = "revision-desktop"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Tauri v2 desktop shell for revision"
+publish = false
+
+[lib]
+name = "revision_desktop"
+path = "src/lib.rs"
+
+[[bin]]
+name = "revision"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2.8.0", features = [] }
+
+[dependencies]
+tauri = { version = "2.13.0", features = [] }
+tauri-plugin-dialog = "2.9.0"
+tauri-plugin-single-instance = "2.5.5"
+
+revision-core = { path = "../../../crates/revision-core" }
+revision-api = { path = "../../../crates/revision-api" }
+
+async-trait = { workspace = true }
+axum = { workspace = true }
+bytes = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[features]
+# Configured by `tauri build`; keeps dev builds on the dev URL path.
+custom-protocol = ["tauri/custom-protocol"]

@@ -2,13 +2,15 @@
 
 English | [简体中文](README.zh-CN.md)
 
-A zero-dependency web UI for browsing local git repositories: branches, commit history, and **side-by-side commit diffs with aligned line numbers** — old on the left, new on the right, every row numbered on both sides, with word-level highlights on changed tokens.
+A fast local git browser: branches, commit history, and **side-by-side commit diffs with aligned line numbers** — old on the left, new on the right, every row numbered on both sides, with word-level highlights on changed tokens.
+
+The backend is a native Rust service (`revision-core` + `revision-api` + `revision-cli`); the UI is still one self-contained HTML page rendered from the TypeScript template in `src/page.ts`. The build embeds that page into the binaries, so there is no third-party runtime npm dependency and no Node HTTP server.
 
 ![revision desktop app showing a commit diff, file tree, and commit history](docs/revision-desktop.png)
 
 Visual reference: [Linear](https://linear.app)-style dark UI, [GitHub Dark](https://github.com)-style diff colors.
 
-```
+```text
 ┌──────────────────────────────────────────────────────────────┐
 │ ⎇ revision   [alpha ▾]  [main ▾]                      ⟳     │
 ├──────────────┬───────────────────────────────────────────────┤
@@ -31,44 +33,53 @@ Visual reference: [Linear](https://linear.app)-style dark UI, [GitHub Dark](http
 
 ### npm (CLI / Web)
 
-Requires Node.js >=18 and Git on `PATH`.
+`revision` selects a prebuilt native binary for your platform. Node.js >= 18 is required **only for the small launcher** (`bin/revision.js`); the server is the native binary itself — there is no Node HTTP backend and no JavaScript fallback.
 
 ```bash
 npm install -g @maphicalyng/revision
 ```
 
-Or run straight away with npx (compiles on demand are not needed — the published package ships plain JS):
+Or run it straight away:
 
 ```bash
 npx @maphicalyng/revision ~/code
 ```
 
+The package name, the `revision` command, its arguments, defaults and the web UI are unchanged.
+
+The binary is delivered as an `optionalDependencies` entry, which npm installs by default:
+
+| Host | Platform package |
+| --- | --- |
+| macOS arm64 | `@maphicalyng/revision-darwin-arm64` |
+| macOS x64 | `@maphicalyng/revision-darwin-x64` |
+| Windows x64 | `@maphicalyng/revision-win32-x64` |
+| Linux x64 (glibc) | `@maphicalyng/revision-linux-x64` |
+
+What that means in practice:
+
+- **Keep optional dependencies installed.** `npm install --omit=optional` (or `omit=optional` in your npm config) leaves the launcher without a binary; it exits 1 and prints the reinstall command `npm install -g @maphicalyng/revision --include=optional`.
+- **Nothing is downloaded at install time.** There is no `postinstall` step, no network fetch, and no fallback to a JavaScript implementation. If the platform package or its binary is missing, the launcher refuses to start.
+- **Supported hosts:** macOS arm64/x64, Windows x64, and Linux x64 with glibc. **musl/Alpine is not supported in this release**; the launcher detects it and says so instead of failing later with an ELF loader error.
+- **Signals belong to the native process.** The launcher forwards `SIGINT`/`SIGTERM`/`SIGHUP` to it and mirrors its exit status, so stopping the launcher stops the server and frees the port.
+
+> **Not published yet.** The native launcher and the four platform packages are not on npm at the time of writing. Until that release lands, `npm install` may still resolve to the previous Node-based package — treat the actual release/channel as the source of truth. Nothing here claims that the new binaries are installable from npm today.
+
 ### Homebrew (desktop app)
 
-The desktop app is available as a Cask for macOS (Apple Silicon and Intel) and Linux (x86_64). It does not require Node.js, and the Cask installs Git as a dependency.
-
-Add the tap once:
+The desktop app is distributed as a Cask for macOS (Apple Silicon and Intel) and Linux (x86_64). It does not require Node.js, and the Cask declares Git as a dependency.
 
 ```bash
 brew tap MaphicalYng/tap
-```
-
-On macOS:
-
-```bash
 brew install --cask MaphicalYng/tap/revision
 ```
 
-The app is not currently signed with an Apple Developer certificate. If macOS prevents it from opening, and you trust this release, remove the quarantine attribute from this app only:
+> The tap is not updated automatically with the Tauri build. Depending on the tap's current state, the Cask can still install the previous (Electron) release. Check the version you actually got before relying on the desktop details below; the actual release is the source of truth.
+
+Currently published macOS builds are not signed with an Apple Developer certificate. If macOS refuses to open the app, and you trust this release, remove the quarantine attribute from this app only:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/revision.app
-```
-
-On Linux (x86_64):
-
-```bash
-brew install --cask MaphicalYng/tap/revision
 ```
 
 ## Usage
@@ -80,18 +91,28 @@ revision [dir]            # serve repos under `dir` (default: cwd)
   --token <secret>        # access token (default: random token, printed at startup)
   --no-auth               # disable token authentication (loopback only!)
   --no-open               # do not open the browser
-  -v, --version           # print the package version
+  -v, --version           # print the version
   -h, --help              # print usage
 ```
 
 **Token authentication is on by default.** Every start generates a random token and prints a ready-to-use URL:
 
-```
-revision ~/code
+```text
+$ revision ~/code
+revision 0.6.0
+  serving : code
   listen  : http://127.0.0.1:4777/?token=GgY9rM3xQ8wK2vZpL7sN4tRf
+  auth    : token required (--token to set your own, --no-auth to disable)
 ```
 
-The page carries `?token=` in its URL and forwards it as an `Authorization: Bearer` header on every API call; API clients can pass either form. Without a valid token the server answers `401` for both the page and the API. Comparison is constant-time. Pass `--token <secret>` to choose your own (handy for bookmarks or multiple clients), or `--no-auth` only when the bind address is loopback / behind your own reverse-proxy auth.
+The split between the page and the API is deliberate:
+
+- **The page is a public static shell.** `GET /` and the embedded assets are served without a token because the browser must load the document before it can send one. The shell contains no secret, and the server never injects the token into it.
+- **Every `/api/` route requires the token.** A missing or wrong token answers `401` with `WWW-Authenticate: Bearer`. Comparison is constant-time. The page carries `?token=` in its URL and forwards it as an `Authorization: Bearer` header on every API call; API clients may use either form.
+- **Requests must be same-origin with the listener.** A browser request whose `Origin` is not the bound address and port is answered `403` — that includes `Origin: null`, a different port, and any foreign hostname, which is what blocks DNS rebinding. Consequence: if you serve the app through a reverse proxy under another hostname or port, API calls will be refused unless the listener matches that authority.
+- `--token <secret>` fixes your own token (handy for bookmarks or multiple clients). `--no-auth` turns authentication off and should be used only on loopback or on a network you already trust. If both flags appear, the **last one wins**; `--token=` with an empty value exits 2.
+- Binding to a non-loopback address warns on stderr; `--no-auth` on a non-loopback address warns that the repositories are exposed. With `--host 0.0.0.0` the banner and the auto-opened browser use `http://127.0.0.1:<port>/…`, which is reachable locally; LAN clients need this machine's address plus the token.
+- Access-log lines contain only the route pattern, the status and the duration — never the token, repository ids or file paths.
 
 `dir` itself shows up when it is a git repository (so `revision ~/code/app` works), and so does every immediate subdirectory of `dir` that contains a `.git` entry. Click a commit on the left, select files in the tree beside the diff, and read the diff.
 
@@ -107,19 +128,27 @@ The desktop app is an additional way to run the same UI. The CLI/Web workflow re
 
 ## Desktop
 
-The desktop build is a standalone application for each platform:
+The desktop app is a Tauri v2 shell around the same Rust service and the same page. It uses the platform's WebView — WKWebView on macOS, WebView2 on Windows, WebKitGTK on Linux — so neither Chromium nor a Node runtime is bundled, and there is no Node sidecar process.
 
-| Platform | Package |
-| --- | --- |
-| macOS | DMG containing a `.app`, arm64 and x64 |
-| Windows | NSIS installer, x64 |
-| Linux | AppImage, x64 |
+| Platform | Bundle | State on this machine |
+| --- | --- | --- |
+| macOS 10.15+ | DMG containing a `.app`, arm64 and x64 | arm64 built and verified; x64 not built |
+| Windows x64 | NSIS installer (`currentUser`) | bundle target configured, not built or verified |
+| Linux x64 | AppImage | bundle target configured, not built or verified |
 
-Launch the app directly: Electron/Chromium and the Node runtime are included, so no system Node.js, npm, terminal, or external browser is needed. **Git is not bundled.** Install Git separately. The app searches `PATH` plus the standard install locations (`/usr/bin`, `/opt/homebrew/bin`, `/usr/local/bin`, and `/snap/bin` on Linux). If Git is missing or cannot run, the app shows a native error with **Retry**.
+**Git is not bundled.** Install it separately. The app searches `PATH` plus the standard install locations (`/usr/bin`, `/opt/homebrew/bin`, `/usr/local/bin`, and `/snap/bin` on Linux). If Git is missing or cannot run, the app shows a native error with **Retry**.
+
+Native desktop behaviour:
+
+- **Native menu** — File: **Open Folder…** (`⌘O`), **Open Recent** (up to 10 folders) and **Clear Recent**; View: **Refresh** (re-reads data instead of reloading the page), **Toggle Commit List**, **Filter Commits**, **Filter Changed Files**, each with its accelerator; a standard Edit menu plus the usual app menu.
+- **Folder sessions** — one session per opened folder, with its own token. Switching folders starts a new session, cancels the previous session's in-flight git work, and rejects responses that belong to the old session instead of showing them against the new folder. A second launch focuses (or recreates) the running window instead of starting another instance.
+- **Settings** — window size, position and maximized state live in the desktop settings file, written atomically with an unpredictable temporary name; a settings file from a newer version is left untouched and reported instead of being overwritten. Theme, commit-list collapsed state and both pane widths live in the WebView's local storage. All of them survive restarts.
+- **macOS Local Network** — the app declares `NSLocalNetworkUsageDescription`, and when macOS blocks access to a private remote it offers **Open Settings**, which opens Privacy & Security → Local Network. The probe only runs for private targets on the desktop, never as an authentication check.
+- **No updater** — the build produces no updater artifacts. Update by installing a newer build.
 
 ### Manual macOS DMG installation
 
-For a manual DMG installation, the released DMGs are unsigned and not notarized, so macOS may prevent the downloaded app from opening. After opening the DMG and copying `revision.app` to `/Applications`, remove its quarantine attribute:
+The released DMGs are unsigned and not notarized, so macOS may prevent the downloaded app from opening. After opening the DMG and copying `revision.app` to `/Applications`, remove its quarantine attribute:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/revision.app
@@ -152,16 +181,39 @@ Window size, position, and maximized state, the light/dark theme, the commit-lis
 | Changed-file tree | 200–380 px wide | 264 px |
 | Commit message | 88 px to available height | Fits content; long message bodies scroll at 26vh |
 
-### Building desktop packages
+### Building desktop bundles
 
 ```bash
-npm run dev:desktop   # build and launch the Electron app
-npm run dist:desktop  # build local packages without publishing
+npm run tauri:dev     # build the UI and run the app
+npm run tauri:build   # build the published bundle set for this host
+npm run tauri:check   # verify the generated desktop documents are current
+node scripts/package-tauri.mjs --check   # validate config and target; no build
 ```
 
-Packages are written to `release/`. Unsigned local packages can be used for verification. Public distribution requires Apple code signing and notarization for macOS and code signing for Windows; signing credentials are not included in this repository. Windows and Linux packages have not been verified on this machine.
+`npm run tauri:bundle` is an alias of `tauri:build`. `scripts/package-tauri.mjs` pins the published bundle set (macOS `app` + `dmg`, Windows `nsis`, Linux `appimage`), validates the host and `--target` against the matrix declared in `package.json` `optionalDependencies`, reads the bundle directory from `cargo metadata`, and **always builds with an explicit `--target`** so the desktop binary never overwrites the CLI binary at `target/release/revision`. On macOS it also picks the signing identity and verifies the sealed `.app` and the DMG contents before reporting success.
 
-On macOS the build limits bundled locales to `en` and `zh_CN`, removes the SwiftShader ICD and the crashpad handler from the app bundle, and repacks the finished DMG with LZMA (ULMO); `scripts/pack-dmg-lzma.mjs` then rewrites `latest-mac.yml` so its size and sha512 match the repacked file.
+Artifacts land in the cargo workspace target directory — **not** in `release/`:
+
+```text
+target/<triple>/release/bundle/
+  macos/revision.app
+  dmg/revision_<version>_<arch>.dmg      # macOS
+  nsis/…                                 # Windows target
+  appimage/…                             # Linux target
+```
+
+Measured size: the macOS arm64 DMG of this build is **4,686,058 bytes** (`.pi/reports/final-build-verification.md`). That number is one host build; artifact sizes differ per target, and no Windows or Linux bundle has been built or verified on this machine.
+
+**Signing.** Without a configured identity (`APPLE_SIGNING_IDENTITY`, or `bundle.macOS.signingIdentity`) the macOS bundle carries only the linker's ad-hoc signature (`-`). Ad-hoc seals the bundle for local verification, but it is **not** a Developer ID signature and **not** notarization. Public distribution still requires an Apple Developer ID certificate, notarization, and a CI release job; Windows distribution requires code signing. No signing credentials live in this repository.
+
+**Legacy Electron build.** The previous Electron shell is still in the repository (`src/desktop/**`, `electron-builder.yml`) and its scripts still exist:
+
+```bash
+npm run dev:desktop   # legacy: build and launch the Electron app
+npm run dist:desktop  # legacy: electron-builder packages under release/
+```
+
+It is kept as a fallback for comparison and writes to `release/`. It is **not** the shipping desktop build; the `tauri:*` scripts above are.
 
 ## Features
 
@@ -183,75 +235,123 @@ On macOS the build limits bundled locales to `en` and `zh_CN`, removes the Swift
 - **Merge commits** — diff computed against the first parent, with a note in the header
 - **Root commits** — handled via `git diff-tree --root` / `git show`
 - **Hash routing** — `#r=<repo>&b=<branch>&c=<sha>` is synced as you navigate, so repository, branch, and commit navigation is shareable/bookmarkable
-- **Security** — token authentication on by default (random token per start, printed as a ready URL; `--token` to fix your own, `--no-auth` to opt out); constant-time comparison; repo ids come from a discovery scan, never raw paths; revisions validated as hex; file paths validated as repo-relative; all git calls use argument arrays (no shell); `GIT_OPTIONAL_LOCKS=0` keeps reads from touching the index lock; localhost binding by default
-- **Server status & build version** — the header shows connected/disconnected state using an authenticated 10-second health check plus browser network events; the footer shows the tool's build date, its version (`v0.5.1`), and the source Commit ID, embedded at build time so npm installs do not need the tool's `.git` directory
+- **Security** — token authentication on by default (random token per start, printed as a ready URL; `--token` to fix your own, `--no-auth` to opt out), with the public static shell carrying no secret and every API route answering `401` without a valid token; constant-time comparison; browser requests must come from an `Origin` that matches the bound listener, so `null`, cross-port and foreign-host origins get `403` (DNS rebinding); repo ids come from a discovery scan, never raw paths; revisions validated as hex; file paths validated as repo-relative; 64 KiB request-body cap; all git calls use argument arrays (no shell); `GIT_OPTIONAL_LOCKS=0` keeps reads from touching the index lock; loopback binding by default; access logs hold only the route pattern, status and duration; shutdown cancels in-flight git work and answers `503` rather than hanging
+- **Server status & build version** — the header shows connected/disconnected state using an authenticated 10-second health check plus browser network events; the footer shows the tool's build date, its version (`v0.6.0`), and the source Commit ID, embedded at build time so installs do not need the tool's `.git` directory
 
 ## Architecture
 
-The CLI/Web UI has zero runtime npm dependencies: Node >= 18, plain `node:http`, TypeScript compiled to `dist/`.
+Four Rust crates, one page template, and a thin npm launcher. There are no third-party runtime npm dependencies; Node is only needed for the launcher and the build scripts.
 
-```
+```text
+crates/
+  revision-core/     git process execution (timeouts, output caps, cancellation), repo discovery,
+                     the tolerant diff parser and row pairing, every service operation, DTOs,
+                     and the macOS local-network probe
+  revision-api/      one dispatch table for both transports: authentication ordering, the origin
+                     guard, request validation, error mapping, the embedded static shell,
+                     plus the axum HTTP adapter
+  revision-cli/      `revision` (public CLI: args, banner, browser launch, shutdown) and
+                     `revision-internal` (host handshake entry point used by the golden harness)
+  revision-golden/   observation harness: reads a batch of calls on stdin and answers from the real
+                     core/api code, so the Node golden fixtures can drive the Rust implementation
+apps/desktop/
+  src-tauri/         Tauri v2 shell: custom protocol, folder sessions, settings, native menu,
+                     commands, host actions, window state
+  ui/                generated index.html + welcome.html (from src/page.ts and src/desktop/welcome.ts)
+  scripts/           packaging rules and their tests, plus the macOS smoke script
 src/
-  cli.ts      argument parsing, browser launch
-  server.ts   http server, routing, input validation, JSON API
-  git.ts      safe argument-array wrappers around the git CLI
-  localnet.ts macOS local-network permission probe, private-address and remote-URL parsing (desktop only)
-  diff.ts     unified-diff parser + side-by-side row pairing + word spans
-  page.ts     the single-page UI (inline CSS/JS, no build step)
-  hljs.ts     vendored highlight.js v11.11.1 (common bundle), inlined into the page
-  desktop/
-    main.ts    Electron lifecycle, native folder sessions, and window state
-    preload.cts  sandboxed contextBridge API and desktop command subscription
-    menu.ts    native menus, recent folders, and shortcuts
-    settings.ts  persisted recent folders and window placement
-    env.ts     GUI PATH augmentation for Git discovery
-    ipc.ts     IPC channel names shared by main and preload
-    welcome.ts first-run welcome page
+  page.ts            the single-page UI (inline CSS/JS), rendered into the binaries at build time
+  hljs.ts            vendored highlight.js v11.11.1 (common bundle), inlined into the page
+  git.ts, diff.ts    the Node reference implementation of the same contract (kept for the golden set)
+  server.ts, cli.ts  the Node reference HTTP server and CLI
+  localnet.ts        local-network probe used by the reference
+  desktop/           the legacy Electron shell (main, preload, menu, settings, env, welcome)
+npm/
+  darwin-arm64/      one package per published target; carries the staged native binary
+  darwin-x64/
+  win32-x64/
+  linux-x64/
 bin/
-  revision.js  npm bin wrapper -> dist/cli.js
+  revision.js        launcher: picks the platform package, validates version/binary, forwards signals
 scripts/
-  demo.mjs     generates sample repos under /tmp/revision-demo
-  build-version.mjs  embeds the version, build date, and tool Commit ID into src/build-info.ts
-  after-pack.mjs  trims the SwiftShader ICD and crashpad handler from the packaged app
-  pack-dmg-lzma.mjs  repacks the macOS DMG as LZMA (ULMO) and rewrites latest-mac.yml
+  build-page.mjs       renders src/page.ts into crates/revision-api/assets/page.html.inc
+  build-tauri-ui.mjs   renders index.html/welcome.html into apps/desktop/ui (checks byte parity)
+  build-version.mjs    embeds version, build date and tool Commit ID into src/build-info.ts
+  package-native.mjs   builds and stages the CLI binary per target; `--check --all` is the release gate
+  package-tauri.mjs    builds/validates the desktop bundles for one target
+  sync-version.mjs     keeps every manifest (npm, Cargo workspace, tauri.conf.json) in lockstep
+  demo.mjs             generates sample repos under /tmp/revision-demo
+  after-pack.mjs, pack-dmg-lzma.mjs   legacy Electron packaging helpers
 tests/
-  *.test.mjs  desktop menu/settings/page contracts, local-network detection, and server port behavior
+  *.test.mjs         API, CLI, npm launcher, desktop contracts, server ports, page behaviour
+  golden/            golden fixture set, scenarios, comparison and the Rust backend adapter
 ```
 
 Data flow:
 
-```
-page --GET /api/repos----------------> server --fs scan------------> repo list
-page --GET /api/repo/:id/branches----> server --git branch---------> local + remote branches
-page --POST /api/repo/:id/checkout?branch-> server --git checkout------> switch branch / create local tracking branch (clean tree only)
-page --POST /api/repo/:id/pull?branch-> server --git pull/fetch-----> local branch update (non-checked-out branches fast-forward only)
-page --GET /api/localnet?repo=-------> server --connect probe-------> local-network permission verdict (private targets only)
-page --POST .../localnet/open-settings-> desktop --------------------> opens Privacy & Security → Local Network
-page --GET /api/health----------------> server (authenticated liveness check)
-page --GET /api/repo/:id/log?branch--> server --git log------------> commit rows
-page --GET /api/repo/:id/commit/:sha-> server --git diff-tree/show-> file list + stats
-page --GET /api/repo/:id/work--------> server --git status/diff-----> working-tree files + stats
-page --POST .../work/untracked?file--> server --git add-------------> stage untracked file/directory
-page --DELETE .../work/added?file----> server --git rm --cached-----> unstage newly added file/directory
-page --POST .../work/commit---------> server --git commit -a-------> commit tracked + staged changes
-page --DELETE .../work/untracked?file-> server --git clean----------> confirmed untracked-file deletion
-page --GET .../diff?file=------------> server --git diff + parse---> { hunks: [{ rows }] }
-page --GET .../work/diff?file=-------> server --git diff + parse---> working-tree hunks
-page --GET .../file?file=-------------> server --git cat-file/fs read--> { old, new } full texts (powers collapsed context)
-page --GET .../work/file?file=-------> server --git show/fs read------> working-tree full texts
-page renders rows in a 4-column grid: [old #][old code][new #][new code]
+```text
+page --GET / ------------------------> static shell (public, token-free, no secret)
+page --GET /api/repos----------------> dispatch -- core.list_repos -----> fs scan ------> repo list
+page --GET /api/repo/:id/branches----> dispatch -- core ----------------> git branch ---> local + remote branches
+page --POST /api/repo/:id/checkout?branch-> dispatch -- core -----------> git checkout -> switch / create tracking branch (clean tree only)
+page --POST /api/repo/:id/pull?branch-> dispatch -- core ---------------> git pull/fetch-> update branch (non-checked-out: fast-forward only)
+page --GET /api/localnet?repo=-------> dispatch -- core probe ---------> connect probe -> local-network verdict (private targets only)
+page --POST .../localnet/open-settings-> dispatch -- host action ------> opens Privacy & Security → Local Network
+page --GET /api/health---------------> dispatch (authenticated liveness check)
+page --GET /api/repo/:id/log?branch--> dispatch -- core ---------------> git log -------> commit rows
+page --GET /api/repo/:id/commit/:sha-> dispatch -- core ---------------> git diff-tree/show -> file list + stats
+page --GET /api/repo/:id/work--------> dispatch -- core ---------------> git status/diff -> working-tree files + stats
+page --POST .../work/untracked?file--> dispatch -- core ---------------> git add -------> stage untracked file/directory
+page --DELETE .../work/added?file----> dispatch -- core ---------------> git rm --cached-> unstage newly added file/directory
+page --POST .../work/commit---------> dispatch -- core ----------------> git commit -a -> commit tracked + staged changes
+page --DELETE .../work/untracked?file-> dispatch -- core --------------> git clean -----> confirmed untracked-file deletion
+page --GET .../diff?file=------------> dispatch -- core ---------------> git diff + parse -> { hunks: [{ rows }] }
+page --GET .../work/diff?file=-------> dispatch -- core ---------------> git diff + parse -> working-tree hunks
+page --GET .../file?file=------------> dispatch -- core ---------------> cat-file/fs read -> { old, new } full texts
+page --GET .../work/file?file=-------> dispatch -- core ---------------> git show/fs read -> working-tree full texts
 ```
 
+Every request goes through the same order: static shell (GET, fixed asset list only) → `/api/` prefix check → origin guard (`403`) → token (`401`) → route dispatch → `revision-core` → git. The desktop transport builds the same request and calls the same dispatch, so the two cannot drift apart.
+
+The page is not copied by hand: `scripts/build-page.mjs` renders `src/page.ts` into `crates/revision-api/assets/page.html.inc`, which the native binary embeds with `include_str!`; `scripts/build-tauri-ui.mjs` writes the same bytes to `apps/desktop/ui/index.html` and asserts the two are identical. The release gate (`prepublishOnly`) fails if either generated document is stale.
+
 Line-number alignment is a pairing problem, not a rendering problem: within each hunk, context rows carry both numbers, buffered deletions pair row-by-row with the following additions, and leftovers stay unpaired with an empty opposite cell. The result is two columns that always line up row for row.
+
+### Compatibility baseline
+
+The Rust port is checked against the Node reference with a recorded golden set: **16 scenarios and 283 observations**, captured from the reference at commit `5669496`, covering discovery and root failures, the repo cap, log paging, branches and remotes, checkout and pull (including a dirty worktree), diff kinds and the parser, unicode paths, root and merge commits, an unborn HEAD, the working-tree matrix and the write operations.
+
+The Rust implementation matches **283/283 observations with zero field differences**:
+
+```bash
+npm run test:golden:rust                                   # build the harness, compare Rust with the golden set
+node tests/golden/cli.mjs --check                          # compare the Node reference with the golden set
+node tests/golden/cli.mjs --backend rust --check           # same comparison, Rust backend
+```
+
+The checked-in fixtures under `tests/golden/golden/` are a read-only reference: the Rust port is expected to match them, never to edit them. Both backends drive the same fixtures through the same normaliser and observation ids, so a semantic difference stays visible instead of being smoothed over.
 
 ## Development
 
 ```bash
 npm install
-npm run build          # embed version + build date + Commit ID, then tsc -> dist/
+npm run build          # embed version/date/Commit ID, tsc -> dist/, regenerate the embedded page
+npm test               # node --test suites (API, CLI, npm, desktop, golden adapter)
+cargo test --workspace # Rust unit and integration tests
+npm run test:golden:rust
 npm run demo           # create sample repos in /tmp/revision-demo
 node bin/revision.js /tmp/revision-demo
 ```
+
+Native and packaging helpers:
+
+```bash
+npm run build:native   # regenerate the page, then build the release CLI (needs dist/ first)
+npm run package:native # stage the host binary into npm/<platform>/bin
+npm run version:check  # every manifest agrees with package.json
+```
+
+`node scripts/package-native.mjs --check --all` (part of `prepublishOnly`) requires all four platform binaries to be staged; on a normal developer machine only the host target exists, so that gate fails by design.
 
 ## License
 

@@ -1,0 +1,34 @@
+{
+  "name": "@maphicalyng/revision-darwin-arm64",
+  "version": "0.6.0",
+  "description": "revision native binary for macOS arm64",
+  "license": "MIT",
+  "author": "MaphicalYng",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MaphicalYng/revision.git"
+  },
+  "homepage": "https://github.com/MaphicalYng/revision#readme",
+  "bugs": {
+    "url": "https://github.com/MaphicalYng/revision/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/"
+  },
+  "os": [
+    "darwin"
+  ],
+  "cpu": [
+    "arm64"
+  ],
+  "scripts": {
+    "prepublishOnly": "node ../../scripts/package-native.mjs --check --target aarch64-apple-darwin"
+  }
+}

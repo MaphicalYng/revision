@@ -1,0 +1,587 @@
+{
+  "description": "every dirty working-tree shape blocks checkout with 409 and leaves HEAD alone; clean checkout succeeds",
+  "fixtures": {
+    "root": "<ROOT>/checkout/fixture-root",
+    "variants": {
+      "v-clean": {
+        "mainCommit": "6d681077e9a4921a9c276419f65f5a6d627791e8",
+        "otherCommit": "86e903cd6ee8853487b4f3db27860158fd85e5cd",
+        "repo": "<ROOT>/checkout/fixture-root/v-clean"
+      },
+      "v-rename": {
+        "mainCommit": "55a58d1507718ff2463cc0fec0c72a8e0c376c42",
+        "otherCommit": "3bb05933698660a5b002ce75cb5e004faf1e95ae",
+        "repo": "<ROOT>/checkout/fixture-root/v-rename"
+      },
+      "v-staged": {
+        "mainCommit": "b5d864d15cd0d1927b8d93dc3ecbfa5e5b1ec828",
+        "otherCommit": "e994929fd7a1247c288d2c4771fc8aa32c1995dd",
+        "repo": "<ROOT>/checkout/fixture-root/v-staged"
+      },
+      "v-staged-delete": {
+        "mainCommit": "92582d71bf83feb4384fa5890c9c92b74b263a48",
+        "otherCommit": "0ea64e09533c9de5923c69d3e5dc3acbf2cda2aa",
+        "repo": "<ROOT>/checkout/fixture-root/v-staged-delete"
+      },
+      "v-unstaged": {
+        "mainCommit": "324da0c41bdb3431b5704196ac5e146e2d73dd20",
+        "otherCommit": "462940f4e0f4d4cecb6d59a2dddab8fa0ff2f41c",
+        "repo": "<ROOT>/checkout/fixture-root/v-unstaged"
+      },
+      "v-unstaged-delete": {
+        "mainCommit": "bf1f6cb087427ae12f199f6348bf8702a6f7750a",
+        "otherCommit": "03a94b62a45cf3ebcf792e951cc65bee0ff0e61b",
+        "repo": "<ROOT>/checkout/fixture-root/v-unstaged-delete"
+      },
+      "v-untracked": {
+        "mainCommit": "7b1b9518c8ab717dd01f8516151704eca732bdd5",
+        "otherCommit": "0ef55fbf47b4e5f5a20e106832b1dd1446374827",
+        "repo": "<ROOT>/checkout/fixture-root/v-untracked"
+      }
+    }
+  },
+  "observations": [
+    {
+      "call": "repoState(repo)",
+      "id": "v-unstaged:state-before",
+      "result": {
+        "hasHead": true,
+        "head": "324da0c41bdb3431b5704196ac5e146e2d73dd20",
+        "refs": [
+          "refs/heads/main 324da0c41bdb3431b5704196ac5e146e2d73dd20",
+          "refs/heads/other 462940f4e0f4d4cecb6d59a2dddab8fa0ff2f41c"
+        ],
+        "staged": [],
+        "status": [
+          " M tracked.txt"
+        ],
+        "trackedFiles": [
+          "rename-me.txt",
+          "tracked.txt"
+        ]
+      }
+    },
+    {
+      "call": "POST /api/repo/v-unstaged/checkout?branch=other",
+      "id": "v-unstaged:checkout",
+      "result": {
+        "body": {
+          "error": "Checkout blocked: commit, stash, or remove all tracked and untracked changes first"
+        },
+        "status": 409
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "v-unstaged:state-after",
+      "result": {
+        "hasHead": true,
+        "head": "324da0c41bdb3431b5704196ac5e146e2d73dd20",
+        "refs": [
+          "refs/heads/main 324da0c41bdb3431b5704196ac5e146e2d73dd20",
+          "refs/heads/other 462940f4e0f4d4cecb6d59a2dddab8fa0ff2f41c"
+        ],
+        "staged": [],
+        "status": [
+          " M tracked.txt"
+        ],
+        "trackedFiles": [
+          "rename-me.txt",
+          "tracked.txt"
+        ]
+      }
+    },
+    {
+      "call": "GET /api/repo/v-unstaged/work",
+      "id": "v-unstaged:work",
+      "result": {
+        "body": {
+          "files": [
+            {
+              "additions": 1,
+              "binary": false,
+              "code": " M",
+              "deletions": 0,
+              "oldPath": null,
+              "path": "tracked.txt",
+              "staged": false,
+              "unstaged": true,
+              "untracked": false
+            }
+          ],
+          "hasHead": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "v-staged:state-before",
+      "result": {
+        "hasHead": true,
+        "head": "b5d864d15cd0d1927b8d93dc3ecbfa5e5b1ec828",
+        "refs": [
+          "refs/heads/main b5d864d15cd0d1927b8d93dc3ecbfa5e5b1ec828",
+          "refs/heads/other e994929fd7a1247c288d2c4771fc8aa32c1995dd"
+        ],
+        "staged": [
+          "M",
+          "tracked.txt"
+        ],
+        "status": [
+          "M  tracked.txt"
+        ],
+        "trackedFiles": [
+          "rename-me.txt",
+          "tracked.txt"
+        ]
+      }
+    },
+    {
+      "call": "POST /api/repo/v-staged/checkout?branch=other",
+      "id": "v-staged:checkout",
+      "result": {
+        "body": {
+          "error": "Checkout blocked: commit, stash, or remove all tracked and untracked changes first"
+        },
+        "status": 409
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "v-staged:state-after",
+      "result": {
+        "hasHead": true,
+        "head": "b5d864d15cd0d1927b8d93dc3ecbfa5e5b1ec828",
+        "refs": [
+          "refs/heads/main b5d864d15cd0d1927b8d93dc3ecbfa5e5b1ec828",
+          "refs/heads/other e994929fd7a1247c288d2c4771fc8aa32c1995dd"
+        ],
+        "staged": [
+          "M",
+          "tracked.txt"
+        ],
+        "status": [
+          "M  tracked.txt"
+        ],
+        "trackedFiles": [
+          "rename-me.txt",
+          "tracked.txt"
+        ]
+      }
+    },
+    {
+      "call": "GET /api/repo/v-staged/work",
+      "id": "v-staged:work",
+      "result": {
+        "body": {
+          "files": [
+            {
+              "additions": 1,
+              "binary": false,
+              "code": "M ",
+              "deletions": 0,
+              "oldPath": null,
+              "path": "tracked.txt",
+              "staged": true,
+              "unstaged": false,
+              "untracked": false
+            }
+          ],
+          "hasHead": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "v-untracked:state-before",
+      "result": {
+        "hasHead": true,
+        "head": "7b1b9518c8ab717dd01f8516151704eca732bdd5",
+        "refs": [
+          "refs/heads/main 7b1b9518c8ab717dd01f8516151704eca732bdd5",
+          "refs/heads/other 0ef55fbf47b4e5f5a20e106832b1dd1446374827"
+        ],
+        "staged": [],
+        "status": [
+          "?? untracked.txt"
+        ],
+        "trackedFiles": [
+          "rename-me.txt",
+          "tracked.txt"
+        ]
+      }
+    },
+    {
+      "call": "POST /api/repo/v-untracked/checkout?branch=other",
+      "id": "v-untracked:checkout",
+      "result": {
+        "body": {
+          "error": "Checkout blocked: commit, stash, or remove all tracked and untracked changes first"
+        },
+        "status": 409
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "v-untracked:state-after",
+      "result": {
+        "hasHead": true,
+        "head": "7b1b9518c8ab717dd01f8516151704eca732bdd5",
+        "refs": [
+          "refs/heads/main 7b1b9518c8ab717dd01f8516151704eca732bdd5",
+          "refs/heads/other 0ef55fbf47b4e5f5a20e106832b1dd1446374827"
+        ],
+        "staged": [],
+        "status": [
+          "?? untracked.txt"
+        ],
+        "trackedFiles": [
+          "rename-me.txt",
+          "tracked.txt"
+        ]
+      }
+    },
+    {
+      "call": "GET /api/repo/v-untracked/work",
+      "id": "v-untracked:work",
+      "result": {
+        "body": {
+          "files": [
+            {
+              "additions": null,
+              "binary": false,
+              "code": "??",
+              "deletions": null,
+              "oldPath": null,
+              "path": "untracked.txt",
+              "staged": false,
+              "unstaged": false,
+              "untracked": true
+            }
+          ],
+          "hasHead": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "v-rename:state-before",
+      "result": {
+        "hasHead": true,
+        "head": "55a58d1507718ff2463cc0fec0c72a8e0c376c42",
+        "refs": [
+          "refs/heads/main 55a58d1507718ff2463cc0fec0c72a8e0c376c42",
+          "refs/heads/other 3bb05933698660a5b002ce75cb5e004faf1e95ae"
+        ],
+        "staged": [
+          "R100",
+          "rename-me.txt",
+          "renamed-me.txt"
+        ],
+        "status": [
+          "R  renamed-me.txt",
+          "rename-me.txt"
+        ],
+        "trackedFiles": [
+          "rename-me.txt",
+          "tracked.txt"
+        ]
+      }
+    },
+    {
+      "call": "POST /api/repo/v-rename/checkout?branch=other",
+      "id": "v-rename:checkout",
+      "result": {
+        "body": {
+          "error": "Checkout blocked: commit, stash, or remove all tracked and untracked changes first"
+        },
+        "status": 409
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "v-rename:state-after",
+      "result": {
+        "hasHead": true,
+        "head": "55a58d1507718ff2463cc0fec0c72a8e0c376c42",
+        "refs": [
+          "refs/heads/main 55a58d1507718ff2463cc0fec0c72a8e0c376c42",
+          "refs/heads/other 3bb05933698660a5b002ce75cb5e004faf1e95ae"
+        ],
+        "staged": [
+          "R100",
+          "rename-me.txt",
+          "renamed-me.txt"
+        ],
+        "status": [
+          "R  renamed-me.txt",
+          "rename-me.txt"
+        ],
+        "trackedFiles": [
+          "rename-me.txt",
+          "tracked.txt"
+        ]
+      }
+    },
+    {
+      "call": "GET /api/repo/v-rename/work",
+      "id": "v-rename:work",
+      "result": {
+        "body": {
+          "files": [
+            {
+              "additions": 0,
+              "binary": false,
+              "code": "R ",
+              "deletions": 0,
+              "oldPath": "rename-me.txt",
+              "path": "renamed-me.txt",
+              "staged": true,
+              "unstaged": false,
+              "untracked": false
+            }
+          ],
+          "hasHead": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "v-staged-delete:state-before",
+      "result": {
+        "hasHead": true,
+        "head": "92582d71bf83feb4384fa5890c9c92b74b263a48",
+        "refs": [
+          "refs/heads/main 92582d71bf83feb4384fa5890c9c92b74b263a48",
+          "refs/heads/other 0ea64e09533c9de5923c69d3e5dc3acbf2cda2aa"
+        ],
+        "staged": [
+          "D",
+          "rename-me.txt"
+        ],
+        "status": [
+          "D  rename-me.txt"
+        ],
+        "trackedFiles": [
+          "rename-me.txt",
+          "tracked.txt"
+        ]
+      }
+    },
+    {
+      "call": "POST /api/repo/v-staged-delete/checkout?branch=other",
+      "id": "v-staged-delete:checkout",
+      "result": {
+        "body": {
+          "error": "Checkout blocked: commit, stash, or remove all tracked and untracked changes first"
+        },
+        "status": 409
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "v-staged-delete:state-after",
+      "result": {
+        "hasHead": true,
+        "head": "92582d71bf83feb4384fa5890c9c92b74b263a48",
+        "refs": [
+          "refs/heads/main 92582d71bf83feb4384fa5890c9c92b74b263a48",
+          "refs/heads/other 0ea64e09533c9de5923c69d3e5dc3acbf2cda2aa"
+        ],
+        "staged": [
+          "D",
+          "rename-me.txt"
+        ],
+        "status": [
+          "D  rename-me.txt"
+        ],
+        "trackedFiles": [
+          "rename-me.txt",
+          "tracked.txt"
+        ]
+      }
+    },
+    {
+      "call": "GET /api/repo/v-staged-delete/work",
+      "id": "v-staged-delete:work",
+      "result": {
+        "body": {
+          "files": [
+            {
+              "additions": 0,
+              "binary": false,
+              "code": "D ",
+              "deletions": 1,
+              "oldPath": null,
+              "path": "rename-me.txt",
+              "staged": true,
+              "unstaged": false,
+              "untracked": false
+            }
+          ],
+          "hasHead": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "v-unstaged-delete:state-before",
+      "result": {
+        "hasHead": true,
+        "head": "bf1f6cb087427ae12f199f6348bf8702a6f7750a",
+        "refs": [
+          "refs/heads/main bf1f6cb087427ae12f199f6348bf8702a6f7750a",
+          "refs/heads/other 03a94b62a45cf3ebcf792e951cc65bee0ff0e61b"
+        ],
+        "staged": [],
+        "status": [
+          " D rename-me.txt"
+        ],
+        "trackedFiles": [
+          "rename-me.txt",
+          "tracked.txt"
+        ]
+      }
+    },
+    {
+      "call": "POST /api/repo/v-unstaged-delete/checkout?branch=other",
+      "id": "v-unstaged-delete:checkout",
+      "result": {
+        "body": {
+          "error": "Checkout blocked: commit, stash, or remove all tracked and untracked changes first"
+        },
+        "status": 409
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "v-unstaged-delete:state-after",
+      "result": {
+        "hasHead": true,
+        "head": "bf1f6cb087427ae12f199f6348bf8702a6f7750a",
+        "refs": [
+          "refs/heads/main bf1f6cb087427ae12f199f6348bf8702a6f7750a",
+          "refs/heads/other 03a94b62a45cf3ebcf792e951cc65bee0ff0e61b"
+        ],
+        "staged": [],
+        "status": [
+          " D rename-me.txt"
+        ],
+        "trackedFiles": [
+          "rename-me.txt",
+          "tracked.txt"
+        ]
+      }
+    },
+    {
+      "call": "GET /api/repo/v-unstaged-delete/work",
+      "id": "v-unstaged-delete:work",
+      "result": {
+        "body": {
+          "files": [
+            {
+              "additions": 0,
+              "binary": false,
+              "code": " D",
+              "deletions": 1,
+              "oldPath": null,
+              "path": "rename-me.txt",
+              "staged": false,
+              "unstaged": true,
+              "untracked": false
+            }
+          ],
+          "hasHead": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "v-clean:state-before",
+      "result": {
+        "hasHead": true,
+        "head": "6d681077e9a4921a9c276419f65f5a6d627791e8",
+        "refs": [
+          "refs/heads/main 6d681077e9a4921a9c276419f65f5a6d627791e8",
+          "refs/heads/other 86e903cd6ee8853487b4f3db27860158fd85e5cd"
+        ],
+        "staged": [],
+        "status": [],
+        "trackedFiles": [
+          "rename-me.txt",
+          "tracked.txt"
+        ]
+      }
+    },
+    {
+      "call": "POST /api/repo/v-clean/checkout?branch=other",
+      "id": "v-clean:checkout",
+      "result": {
+        "body": {
+          "branch": "other",
+          "created": false,
+          "ok": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "v-clean:state-after",
+      "result": {
+        "hasHead": true,
+        "head": "86e903cd6ee8853487b4f3db27860158fd85e5cd",
+        "refs": [
+          "refs/heads/main 6d681077e9a4921a9c276419f65f5a6d627791e8",
+          "refs/heads/other 86e903cd6ee8853487b4f3db27860158fd85e5cd"
+        ],
+        "staged": [],
+        "status": [],
+        "trackedFiles": [
+          "other.txt",
+          "rename-me.txt",
+          "tracked.txt"
+        ]
+      }
+    },
+    {
+      "call": "GET /api/repo/v-clean/work",
+      "id": "v-clean:work",
+      "result": {
+        "body": {
+          "files": [],
+          "hasHead": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "POST /api/repo/v-clean/checkout?branch=",
+      "id": "checkout:invalid-empty",
+      "result": {
+        "body": {
+          "error": "invalid branch"
+        },
+        "status": 400
+      }
+    },
+    {
+      "call": "POST /api/repo/v-clean/checkout?branch=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "id": "checkout:invalid-too-long",
+      "result": {
+        "body": {
+          "error": "invalid branch"
+        },
+        "status": 400
+      }
+    }
+  ],
+  "scenario": "checkout-dirty",
+  "schemaVersion": 1
+}

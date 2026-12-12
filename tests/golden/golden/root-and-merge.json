@@ -1,0 +1,509 @@
+{
+  "description": "root commit diffBase null, add/modify/delete file list, merge commit diffBase = first parent",
+  "fixtures": {
+    "featureCommit": "11c0e6f34f7f149edfe59bcee2b056c8003e135a",
+    "layout": "root commit -> modify/add/delete -> branch feature -> merge --no-ff",
+    "mainTip": "d424f426aa6e434ada99d2f3be6ea68a9d5721ca",
+    "mergeCommit": "5c2f09b735d3405aa99ecf48632844d3016a80a2",
+    "rootCommit": "f630ae9b0a022fd6ae256b6786110d0abf873f9f",
+    "secondCommit": "4cea90e7a4d662ffe7190113769aa12fe22cfea1"
+  },
+  "observations": [
+    {
+      "call": "GET /api/repo/fixture-root/commit/f630ae9b0a022fd6ae256b6786110d0abf873f9f",
+      "id": "merge:commit-root",
+      "result": {
+        "body": {
+          "additions": 2,
+          "author": "Golden Author",
+          "body": "",
+          "date": "2023-11-14T22:25:20Z",
+          "deletions": 0,
+          "diffBase": null,
+          "email": "author@example.com",
+          "files": [
+            {
+              "additions": 1,
+              "binary": false,
+              "deletions": 0,
+              "oldPath": null,
+              "path": "a.txt",
+              "status": "added"
+            },
+            {
+              "additions": 1,
+              "binary": false,
+              "deletions": 0,
+              "oldPath": null,
+              "path": "dir/b.txt",
+              "status": "added"
+            }
+          ],
+          "filesChanged": 2,
+          "isMerge": false,
+          "parents": [],
+          "sha": "f630ae9b0a022fd6ae256b6786110d0abf873f9f",
+          "shortSha": "f630ae9",
+          "subject": "Root commit"
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/4cea90e7a4d662ffe7190113769aa12fe22cfea1",
+      "id": "merge:commit-second",
+      "result": {
+        "body": {
+          "additions": 2,
+          "author": "Golden Author",
+          "body": "",
+          "date": "2023-11-14T22:26:20Z",
+          "deletions": 1,
+          "diffBase": "f630ae9b0a022fd6ae256b6786110d0abf873f9f",
+          "email": "author@example.com",
+          "files": [
+            {
+              "additions": 1,
+              "binary": false,
+              "deletions": 0,
+              "oldPath": null,
+              "path": "a.txt",
+              "status": "modified"
+            },
+            {
+              "additions": 1,
+              "binary": false,
+              "deletions": 0,
+              "oldPath": null,
+              "path": "c.txt",
+              "status": "added"
+            },
+            {
+              "additions": 0,
+              "binary": false,
+              "deletions": 1,
+              "oldPath": null,
+              "path": "dir/b.txt",
+              "status": "deleted"
+            }
+          ],
+          "filesChanged": 3,
+          "isMerge": false,
+          "parents": [
+            "f630ae9b0a022fd6ae256b6786110d0abf873f9f"
+          ],
+          "sha": "4cea90e7a4d662ffe7190113769aa12fe22cfea1",
+          "shortSha": "4cea90e",
+          "subject": "Modify, add and delete"
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/5c2f09b735d3405aa99ecf48632844d3016a80a2",
+      "id": "merge:commit-merge",
+      "result": {
+        "body": {
+          "additions": 1,
+          "author": "Golden Author",
+          "body": "",
+          "date": "2023-11-14T22:29:20Z",
+          "deletions": 0,
+          "diffBase": "d424f426aa6e434ada99d2f3be6ea68a9d5721ca",
+          "email": "author@example.com",
+          "files": [
+            {
+              "additions": 1,
+              "binary": false,
+              "deletions": 0,
+              "oldPath": null,
+              "path": "feature.txt",
+              "status": "added"
+            }
+          ],
+          "filesChanged": 1,
+          "isMerge": true,
+          "parents": [
+            "d424f426aa6e434ada99d2f3be6ea68a9d5721ca",
+            "11c0e6f34f7f149edfe59bcee2b056c8003e135a"
+          ],
+          "sha": "5c2f09b735d3405aa99ecf48632844d3016a80a2",
+          "shortSha": "5c2f09b",
+          "subject": "Merge feature"
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/4cea90e",
+      "id": "merge:commit-short-sha",
+      "result": {
+        "body": {
+          "additions": 2,
+          "author": "Golden Author",
+          "body": "",
+          "date": "2023-11-14T22:26:20Z",
+          "deletions": 1,
+          "diffBase": "f630ae9b0a022fd6ae256b6786110d0abf873f9f",
+          "email": "author@example.com",
+          "files": [
+            {
+              "additions": 1,
+              "binary": false,
+              "deletions": 0,
+              "oldPath": null,
+              "path": "a.txt",
+              "status": "modified"
+            },
+            {
+              "additions": 1,
+              "binary": false,
+              "deletions": 0,
+              "oldPath": null,
+              "path": "c.txt",
+              "status": "added"
+            },
+            {
+              "additions": 0,
+              "binary": false,
+              "deletions": 1,
+              "oldPath": null,
+              "path": "dir/b.txt",
+              "status": "deleted"
+            }
+          ],
+          "filesChanged": 3,
+          "isMerge": false,
+          "parents": [
+            "f630ae9b0a022fd6ae256b6786110d0abf873f9f"
+          ],
+          "sha": "4cea90e7a4d662ffe7190113769aa12fe22cfea1",
+          "shortSha": "4cea90e",
+          "subject": "Modify, add and delete"
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/ab",
+      "id": "merge:commit-invalid-rev",
+      "result": {
+        "body": {
+          "error": "invalid revision: ab"
+        },
+        "status": 400
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/ffffffff",
+      "id": "merge:commit-unknown-rev",
+      "result": {
+        "body": {
+          "error": "git: fatal: ambiguous argument 'ffffffff': unknown revision or path not in the working tree."
+        },
+        "status": 502
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/f630ae9b0a022fd6ae256b6786110d0abf873f9f/diff?file=a.txt",
+      "id": "merge:diff-root-add",
+      "result": {
+        "body": {
+          "base": null,
+          "binary": false,
+          "bytes": 118,
+          "counts": {
+            "additions": 1,
+            "deletions": 0
+          },
+          "file": "a.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "alpha",
+                  "type": "add"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 0,
+              "oldStart": 0,
+              "rows": [
+                {
+                  "newNo": 1,
+                  "newText": "alpha",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                }
+              ]
+            }
+          ],
+          "sha": "f630ae9b0a022fd6ae256b6786110d0abf873f9f",
+          "status": "added",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/4cea90e7a4d662ffe7190113769aa12fe22cfea1/diff?file=a.txt",
+      "id": "merge:diff-second-modify",
+      "result": {
+        "body": {
+          "base": "f630ae9b0a022fd6ae256b6786110d0abf873f9f",
+          "binary": false,
+          "bytes": 115,
+          "counts": {
+            "additions": 1,
+            "deletions": 0
+          },
+          "file": "a.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "alpha",
+                  "type": "ctx"
+                },
+                {
+                  "text": "second line",
+                  "type": "add"
+                }
+              ],
+              "newCount": 2,
+              "newStart": 1,
+              "oldCount": 1,
+              "oldStart": 1,
+              "rows": [
+                {
+                  "newNo": 1,
+                  "newText": "alpha",
+                  "oldNo": 1,
+                  "oldText": "alpha",
+                  "paired": false
+                },
+                {
+                  "newNo": 2,
+                  "newText": "second line",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                }
+              ]
+            }
+          ],
+          "sha": "4cea90e7a4d662ffe7190113769aa12fe22cfea1",
+          "status": "modified",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/4cea90e7a4d662ffe7190113769aa12fe22cfea1/diff?file=dir%2Fb.txt",
+      "id": "merge:diff-second-delete",
+      "result": {
+        "body": {
+          "base": "f630ae9b0a022fd6ae256b6786110d0abf873f9f",
+          "binary": false,
+          "bytes": 134,
+          "counts": {
+            "additions": 0,
+            "deletions": 1
+          },
+          "file": "dir/b.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "bravo",
+                  "type": "del"
+                }
+              ],
+              "newCount": 0,
+              "newStart": 0,
+              "oldCount": 1,
+              "oldStart": 1,
+              "rows": [
+                {
+                  "newNo": null,
+                  "newText": null,
+                  "oldNo": 1,
+                  "oldText": "bravo",
+                  "paired": false
+                }
+              ]
+            }
+          ],
+          "sha": "4cea90e7a4d662ffe7190113769aa12fe22cfea1",
+          "status": "deleted",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/5c2f09b735d3405aa99ecf48632844d3016a80a2/diff?file=feature.txt",
+      "id": "merge:diff-merge-add",
+      "result": {
+        "body": {
+          "base": "d424f426aa6e434ada99d2f3be6ea68a9d5721ca",
+          "binary": false,
+          "bytes": 143,
+          "counts": {
+            "additions": 1,
+            "deletions": 0
+          },
+          "file": "feature.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "feature body",
+                  "type": "add"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 0,
+              "oldStart": 0,
+              "rows": [
+                {
+                  "newNo": 1,
+                  "newText": "feature body",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                }
+              ]
+            }
+          ],
+          "sha": "5c2f09b735d3405aa99ecf48632844d3016a80a2",
+          "status": "added",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/4cea90e7a4d662ffe7190113769aa12fe22cfea1/diff?file=feature.txt",
+      "id": "merge:diff-not-in-commit",
+      "result": {
+        "body": {
+          "error": "file not in commit: feature.txt"
+        },
+        "status": 404
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/f630ae9b0a022fd6ae256b6786110d0abf873f9f/file?file=a.txt",
+      "id": "merge:file-root",
+      "result": {
+        "body": {
+          "file": "a.txt",
+          "new": "alpha\n",
+          "old": null,
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/4cea90e7a4d662ffe7190113769aa12fe22cfea1/file?file=dir%2Fb.txt",
+      "id": "merge:file-deleted-old",
+      "result": {
+        "body": {
+          "file": "dir/b.txt",
+          "new": null,
+          "old": "bravo\n",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/5c2f09b735d3405aa99ecf48632844d3016a80a2/file?file=feature.txt",
+      "id": "merge:file-merge",
+      "result": {
+        "body": {
+          "file": "feature.txt",
+          "new": "feature body\n",
+          "old": null,
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/4cea90e7a4d662ffe7190113769aa12fe22cfea1/file?file=nope.txt",
+      "id": "merge:file-missing",
+      "result": {
+        "body": {
+          "error": "file not in commit: nope.txt"
+        },
+        "status": 404
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/log",
+      "id": "merge:log",
+      "result": {
+        "body": {
+          "commits": [
+            {
+              "author": "Golden Author",
+              "date": "2023-11-14T22:29:20Z",
+              "email": "author@example.com",
+              "parents": 2,
+              "sha": "5c2f09b735d3405aa99ecf48632844d3016a80a2",
+              "shortSha": "5c2f09b",
+              "subject": "Merge feature"
+            },
+            {
+              "author": "Golden Author",
+              "date": "2023-11-14T22:28:20Z",
+              "email": "author@example.com",
+              "parents": 1,
+              "sha": "d424f426aa6e434ada99d2f3be6ea68a9d5721ca",
+              "shortSha": "d424f42",
+              "subject": "Main commit"
+            },
+            {
+              "author": "Golden Author",
+              "date": "2023-11-14T22:27:20Z",
+              "email": "author@example.com",
+              "parents": 1,
+              "sha": "11c0e6f34f7f149edfe59bcee2b056c8003e135a",
+              "shortSha": "11c0e6f",
+              "subject": "Feature commit"
+            },
+            {
+              "author": "Golden Author",
+              "date": "2023-11-14T22:26:20Z",
+              "email": "author@example.com",
+              "parents": 1,
+              "sha": "4cea90e7a4d662ffe7190113769aa12fe22cfea1",
+              "shortSha": "4cea90e",
+              "subject": "Modify, add and delete"
+            },
+            {
+              "author": "Golden Author",
+              "date": "2023-11-14T22:25:20Z",
+              "email": "author@example.com",
+              "parents": 0,
+              "sha": "f630ae9b0a022fd6ae256b6786110d0abf873f9f",
+              "shortSha": "f630ae9",
+              "subject": "Root commit"
+            }
+          ],
+          "hasMore": false
+        },
+        "status": 200
+      }
+    }
+  ],
+  "scenario": "root-and-merge",
+  "schemaVersion": 1
+}

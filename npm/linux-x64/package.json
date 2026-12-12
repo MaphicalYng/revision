@@ -1,0 +1,37 @@
+{
+  "name": "@maphicalyng/revision-linux-x64",
+  "version": "0.6.0",
+  "description": "revision native binary for Linux x64 (glibc)",
+  "license": "MIT",
+  "author": "MaphicalYng",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MaphicalYng/revision.git"
+  },
+  "homepage": "https://github.com/MaphicalYng/revision#readme",
+  "bugs": {
+    "url": "https://github.com/MaphicalYng/revision/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/"
+  },
+  "os": [
+    "linux"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "libc": [
+    "glibc"
+  ],
+  "scripts": {
+    "prepublishOnly": "node ../../scripts/package-native.mjs --check --target x86_64-unknown-linux-gnu"
+  }
+}

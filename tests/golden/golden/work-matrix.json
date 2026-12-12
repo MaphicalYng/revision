@@ -1,0 +1,938 @@
+{
+  "description": "staged/unstaged/untracked matrix, per-status diffs and file expansion, request validation",
+  "fixtures": {
+    "baseCommit": "4d588487aa8aa97c8da8530dff5e17344aa11f2c",
+    "layout": {
+      "added-dir/": "A  one.txt, two.txt",
+      "both.txt": "MM",
+      "deleted-unstaged.txt": " D (unstaged deletion)",
+      "dir/tracked2.txt": " M (unstaged)",
+      "gone.txt": "D  (staged deletion)",
+      "mixed/": " M tracked-inside.txt + ?? untracked-inside.txt",
+      "pure-untracked/": "?? a.txt, nested/b.txt",
+      "rename-new.txt": "R  from rename-old.txt",
+      "tracked.txt": "M  (staged)"
+    }
+  },
+  "observations": [
+    {
+      "call": "GET /api/repo/fixture-root/work",
+      "id": "work:status",
+      "result": {
+        "body": {
+          "files": [
+            {
+              "additions": 1,
+              "binary": false,
+              "code": "A ",
+              "deletions": 0,
+              "oldPath": null,
+              "path": "added-dir/one.txt",
+              "staged": true,
+              "unstaged": false,
+              "untracked": false
+            },
+            {
+              "additions": 1,
+              "binary": false,
+              "code": "A ",
+              "deletions": 0,
+              "oldPath": null,
+              "path": "added-dir/two.txt",
+              "staged": true,
+              "unstaged": false,
+              "untracked": false
+            },
+            {
+              "additions": 2,
+              "binary": false,
+              "code": "MM",
+              "deletions": 0,
+              "oldPath": null,
+              "path": "both.txt",
+              "staged": true,
+              "unstaged": true,
+              "untracked": false
+            },
+            {
+              "additions": 0,
+              "binary": false,
+              "code": "D ",
+              "deletions": 1,
+              "oldPath": null,
+              "path": "deleted-unstaged.txt",
+              "staged": true,
+              "unstaged": false,
+              "untracked": false
+            },
+            {
+              "additions": 1,
+              "binary": false,
+              "code": " M",
+              "deletions": 0,
+              "oldPath": null,
+              "path": "dir/tracked2.txt",
+              "staged": false,
+              "unstaged": true,
+              "untracked": false
+            },
+            {
+              "additions": 0,
+              "binary": false,
+              "code": "D ",
+              "deletions": 1,
+              "oldPath": null,
+              "path": "gone.txt",
+              "staged": true,
+              "unstaged": false,
+              "untracked": false
+            },
+            {
+              "additions": 1,
+              "binary": false,
+              "code": " M",
+              "deletions": 0,
+              "oldPath": null,
+              "path": "mixed/tracked-inside.txt",
+              "staged": false,
+              "unstaged": true,
+              "untracked": false
+            },
+            {
+              "additions": 0,
+              "binary": false,
+              "code": "R ",
+              "deletions": 0,
+              "oldPath": "rename-old.txt",
+              "path": "rename-new.txt",
+              "staged": true,
+              "unstaged": false,
+              "untracked": false
+            },
+            {
+              "additions": 1,
+              "binary": false,
+              "code": "M ",
+              "deletions": 0,
+              "oldPath": null,
+              "path": "tracked.txt",
+              "staged": true,
+              "unstaged": false,
+              "untracked": false
+            },
+            {
+              "additions": null,
+              "binary": false,
+              "code": "??",
+              "deletions": null,
+              "oldPath": null,
+              "path": "mixed/untracked-inside.txt",
+              "staged": false,
+              "unstaged": false,
+              "untracked": true
+            },
+            {
+              "additions": null,
+              "binary": false,
+              "code": "??",
+              "deletions": null,
+              "oldPath": null,
+              "path": "pure-untracked/a.txt",
+              "staged": false,
+              "unstaged": false,
+              "untracked": true
+            },
+            {
+              "additions": null,
+              "binary": false,
+              "code": "??",
+              "deletions": null,
+              "oldPath": null,
+              "path": "pure-untracked/nested/b.txt",
+              "staged": false,
+              "unstaged": false,
+              "untracked": true
+            }
+          ],
+          "hasHead": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/diff?file=tracked.txt",
+      "id": "work:diff:tracked.txt",
+      "result": {
+        "body": {
+          "binary": false,
+          "bytes": 150,
+          "counts": {
+            "additions": 1,
+            "deletions": 0
+          },
+          "file": "tracked.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "seed tracked.txt",
+                  "type": "ctx"
+                },
+                {
+                  "text": "staged line",
+                  "type": "add"
+                }
+              ],
+              "newCount": 2,
+              "newStart": 1,
+              "oldCount": 1,
+              "oldStart": 1,
+              "rows": [
+                {
+                  "newNo": 1,
+                  "newText": "seed tracked.txt",
+                  "oldNo": 1,
+                  "oldText": "seed tracked.txt",
+                  "paired": false
+                },
+                {
+                  "newNo": 2,
+                  "newText": "staged line",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                }
+              ]
+            }
+          ],
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/diff?file=dir%2Ftracked2.txt",
+      "id": "work:diff:dir/tracked2.txt",
+      "result": {
+        "body": {
+          "binary": false,
+          "bytes": 177,
+          "counts": {
+            "additions": 1,
+            "deletions": 0
+          },
+          "file": "dir/tracked2.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "seed dir/tracked2.txt",
+                  "type": "ctx"
+                },
+                {
+                  "text": "unstaged line",
+                  "type": "add"
+                }
+              ],
+              "newCount": 2,
+              "newStart": 1,
+              "oldCount": 1,
+              "oldStart": 1,
+              "rows": [
+                {
+                  "newNo": 1,
+                  "newText": "seed dir/tracked2.txt",
+                  "oldNo": 1,
+                  "oldText": "seed dir/tracked2.txt",
+                  "paired": false
+                },
+                {
+                  "newNo": 2,
+                  "newText": "unstaged line",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                }
+              ]
+            }
+          ],
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/diff?file=both.txt",
+      "id": "work:diff:both.txt",
+      "result": {
+        "body": {
+          "binary": false,
+          "bytes": 150,
+          "counts": {
+            "additions": 2,
+            "deletions": 0
+          },
+          "file": "both.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "seed both.txt",
+                  "type": "ctx"
+                },
+                {
+                  "text": "staged line",
+                  "type": "add"
+                },
+                {
+                  "text": "worktree line",
+                  "type": "add"
+                }
+              ],
+              "newCount": 3,
+              "newStart": 1,
+              "oldCount": 1,
+              "oldStart": 1,
+              "rows": [
+                {
+                  "newNo": 1,
+                  "newText": "seed both.txt",
+                  "oldNo": 1,
+                  "oldText": "seed both.txt",
+                  "paired": false
+                },
+                {
+                  "newNo": 2,
+                  "newText": "staged line",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                },
+                {
+                  "newNo": 3,
+                  "newText": "worktree line",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                }
+              ]
+            }
+          ],
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/diff?file=gone.txt",
+      "id": "work:diff:gone.txt",
+      "result": {
+        "body": {
+          "binary": false,
+          "bytes": 139,
+          "counts": {
+            "additions": 0,
+            "deletions": 1
+          },
+          "file": "gone.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "seed gone.txt",
+                  "type": "del"
+                }
+              ],
+              "newCount": 0,
+              "newStart": 0,
+              "oldCount": 1,
+              "oldStart": 1,
+              "rows": [
+                {
+                  "newNo": null,
+                  "newText": null,
+                  "oldNo": 1,
+                  "oldText": "seed gone.txt",
+                  "paired": false
+                }
+              ]
+            }
+          ],
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/diff?file=deleted-unstaged.txt",
+      "id": "work:diff:deleted-unstaged.txt",
+      "result": {
+        "body": {
+          "binary": false,
+          "bytes": 187,
+          "counts": {
+            "additions": 0,
+            "deletions": 1
+          },
+          "file": "deleted-unstaged.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "seed deleted-unstaged.txt",
+                  "type": "del"
+                }
+              ],
+              "newCount": 0,
+              "newStart": 0,
+              "oldCount": 1,
+              "oldStart": 1,
+              "rows": [
+                {
+                  "newNo": null,
+                  "newText": null,
+                  "oldNo": 1,
+                  "oldText": "seed deleted-unstaged.txt",
+                  "paired": false
+                }
+              ]
+            }
+          ],
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/diff?file=rename-new.txt",
+      "id": "work:diff:rename-new.txt",
+      "result": {
+        "body": {
+          "binary": false,
+          "bytes": 119,
+          "counts": {
+            "additions": 0,
+            "deletions": 0
+          },
+          "file": "rename-new.txt",
+          "hunks": [],
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/diff?file=added-dir%2Fone.txt",
+      "id": "work:diff:added-dir/one.txt",
+      "result": {
+        "body": {
+          "binary": false,
+          "bytes": 158,
+          "counts": {
+            "additions": 1,
+            "deletions": 0
+          },
+          "file": "added-dir/one.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "added one",
+                  "type": "add"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 0,
+              "oldStart": 0,
+              "rows": [
+                {
+                  "newNo": 1,
+                  "newText": "added one",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                }
+              ]
+            }
+          ],
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/diff?file=pure-untracked%2Fa.txt",
+      "id": "work:diff:pure-untracked/a.txt",
+      "result": {
+        "body": {
+          "binary": false,
+          "bytes": 164,
+          "counts": {
+            "additions": 1,
+            "deletions": 0
+          },
+          "file": "pure-untracked/a.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "pure a",
+                  "type": "add"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 0,
+              "oldStart": 0,
+              "rows": [
+                {
+                  "newNo": 1,
+                  "newText": "pure a",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                }
+              ]
+            }
+          ],
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/diff?file=mixed%2Funtracked-inside.txt",
+      "id": "work:diff:mixed/untracked-inside.txt",
+      "result": {
+        "body": {
+          "binary": false,
+          "bytes": 191,
+          "counts": {
+            "additions": 1,
+            "deletions": 0
+          },
+          "file": "mixed/untracked-inside.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "mixed untracked",
+                  "type": "add"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 0,
+              "oldStart": 0,
+              "rows": [
+                {
+                  "newNo": 1,
+                  "newText": "mixed untracked",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                }
+              ]
+            }
+          ],
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/diff?file=pure-untracked",
+      "id": "work:diff-directory",
+      "result": {
+        "body": {
+          "error": "file not among working tree changes: pure-untracked"
+        },
+        "status": 404
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/file?file=tracked.txt",
+      "id": "work:file:tracked.txt",
+      "result": {
+        "body": {
+          "file": "tracked.txt",
+          "new": "seed tracked.txt\nstaged line\n",
+          "old": "seed tracked.txt\n",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/file?file=gone.txt",
+      "id": "work:file:gone.txt",
+      "result": {
+        "body": {
+          "file": "gone.txt",
+          "new": null,
+          "old": "seed gone.txt\n",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/file?file=deleted-unstaged.txt",
+      "id": "work:file:deleted-unstaged.txt",
+      "result": {
+        "body": {
+          "file": "deleted-unstaged.txt",
+          "new": null,
+          "old": "seed deleted-unstaged.txt\n",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/file?file=rename-new.txt",
+      "id": "work:file:rename-new.txt",
+      "result": {
+        "body": {
+          "file": "rename-new.txt",
+          "new": "seed rename-old.txt\n",
+          "old": "seed rename-old.txt\n",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/file?file=added-dir%2Fone.txt",
+      "id": "work:file:added-dir/one.txt",
+      "result": {
+        "body": {
+          "file": "added-dir/one.txt",
+          "new": "added one\n",
+          "old": null,
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "POST /api/repo/fixture-root/work/untracked?file=tracked.txt",
+      "id": "work:reject-add-tracked",
+      "result": {
+        "body": {
+          "error": "not an untracked file: tracked.txt"
+        },
+        "status": 400
+      }
+    },
+    {
+      "call": "POST /api/repo/fixture-root/work/untracked?file=mixed",
+      "id": "work:reject-add-mixed-dir",
+      "result": {
+        "body": {
+          "error": "directory contains tracked changes; add untracked files individually: mixed"
+        },
+        "status": 400
+      }
+    },
+    {
+      "call": "POST /api/repo/fixture-root/work/untracked?file=absent.txt",
+      "id": "work:reject-add-absent",
+      "result": {
+        "body": {
+          "error": "path not among working tree changes: absent.txt"
+        },
+        "status": 404
+      }
+    },
+    {
+      "call": "POST /api/repo/fixture-root/work/untracked",
+      "id": "work:reject-add-no-file",
+      "result": {
+        "body": {
+          "error": "invalid file path"
+        },
+        "status": 400
+      }
+    },
+    {
+      "call": "DELETE /api/repo/fixture-root/work/untracked?file=tracked.txt",
+      "id": "work:reject-delete-tracked",
+      "result": {
+        "body": {
+          "error": "not an untracked file: tracked.txt"
+        },
+        "status": 400
+      }
+    },
+    {
+      "call": "DELETE /api/repo/fixture-root/work/untracked?file=absent.txt",
+      "id": "work:reject-delete-absent",
+      "result": {
+        "body": {
+          "error": "file not among working tree changes: absent.txt"
+        },
+        "status": 404
+      }
+    },
+    {
+      "call": "DELETE /api/repo/fixture-root/work/added?file=gone.txt",
+      "id": "work:reject-unstage-deletion",
+      "result": {
+        "body": {
+          "error": "not a newly added file: gone.txt"
+        },
+        "status": 400
+      }
+    },
+    {
+      "call": "DELETE /api/repo/fixture-root/work/added?file=mixed",
+      "id": "work:reject-unstage-mixed",
+      "result": {
+        "body": {
+          "error": "directory contains changes that are not newly added: mixed"
+        },
+        "status": 400
+      }
+    },
+    {
+      "call": "DELETE /api/repo/fixture-root/work/added?file=absent.txt",
+      "id": "work:reject-unstage-absent",
+      "result": {
+        "body": {
+          "error": "path not among working tree changes: absent.txt"
+        },
+        "status": 404
+      }
+    },
+    {
+      "call": "POST /api/repo/fixture-root/work/commit +json",
+      "id": "work:commit-empty-message",
+      "result": {
+        "body": {
+          "error": "commit message must not be empty"
+        },
+        "status": 400
+      }
+    },
+    {
+      "call": "POST /api/repo/fixture-root/work/commit +json",
+      "id": "work:commit-whitespace-message",
+      "result": {
+        "body": {
+          "error": "commit message must not be empty"
+        },
+        "status": 400
+      }
+    },
+    {
+      "call": "POST /api/repo/fixture-root/work/commit +json",
+      "id": "work:commit-message-too-long",
+      "result": {
+        "body": {
+          "error": "invalid commit message"
+        },
+        "status": 400
+      }
+    },
+    {
+      "call": "POST /api/repo/fixture-root/work/commit +json",
+      "id": "work:commit-message-not-string",
+      "result": {
+        "body": {
+          "error": "invalid commit message"
+        },
+        "status": 400
+      }
+    },
+    {
+      "call": "POST /api/repo/fixture-root/work/commit +json",
+      "id": "work:commit-array-body",
+      "result": {
+        "body": {
+          "error": "invalid JSON body"
+        },
+        "status": 400
+      }
+    },
+    {
+      "call": "POST /api/repo/fixture-root/work/commit +json",
+      "id": "work:commit-invalid-json",
+      "result": {
+        "body": {
+          "error": "invalid JSON body"
+        },
+        "status": 400
+      }
+    },
+    {
+      "call": "POST /api/repo/fixture-root/work/commit +json",
+      "id": "work:commit-oversized-body",
+      "result": {
+        "body": {
+          "error": "JSON body too large"
+        },
+        "status": 413
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "work:state-before-commit",
+      "result": {
+        "hasHead": true,
+        "head": "4d588487aa8aa97c8da8530dff5e17344aa11f2c",
+        "refs": [
+          "refs/heads/main 4d588487aa8aa97c8da8530dff5e17344aa11f2c"
+        ],
+        "staged": [
+          "A",
+          "added-dir/one.txt",
+          "A",
+          "added-dir/two.txt",
+          "M",
+          "both.txt",
+          "D",
+          "deleted-unstaged.txt",
+          "D",
+          "gone.txt",
+          "R100",
+          "rename-old.txt",
+          "rename-new.txt",
+          "M",
+          "tracked.txt"
+        ],
+        "status": [
+          "A  added-dir/one.txt",
+          "A  added-dir/two.txt",
+          "MM both.txt",
+          "D  deleted-unstaged.txt",
+          " M dir/tracked2.txt",
+          "D  gone.txt",
+          " M mixed/tracked-inside.txt",
+          "R  rename-new.txt",
+          "rename-old.txt",
+          "M  tracked.txt",
+          "?? mixed/untracked-inside.txt",
+          "?? pure-untracked/a.txt",
+          "?? pure-untracked/nested/b.txt"
+        ],
+        "trackedFiles": [
+          "both.txt",
+          "deleted-unstaged.txt",
+          "dir/tracked2.txt",
+          "gone.txt",
+          "mixed/tracked-inside.txt",
+          "rename-old.txt",
+          "tracked.txt"
+        ]
+      }
+    },
+    {
+      "call": "POST /api/repo/fixture-root/work/commit +json",
+      "id": "work:commit",
+      "result": {
+        "body": {
+          "ok": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "work:state-after-commit",
+      "result": {
+        "hasHead": true,
+        "head": "c5d2c9d7c4faac69da747eb0999c7dd7fe3b16a9",
+        "refs": [
+          "refs/heads/main c5d2c9d7c4faac69da747eb0999c7dd7fe3b16a9"
+        ],
+        "staged": [],
+        "status": [
+          "?? mixed/untracked-inside.txt",
+          "?? pure-untracked/a.txt",
+          "?? pure-untracked/nested/b.txt"
+        ],
+        "trackedFiles": [
+          "added-dir/one.txt",
+          "added-dir/two.txt",
+          "both.txt",
+          "dir/tracked2.txt",
+          "mixed/tracked-inside.txt",
+          "rename-new.txt",
+          "tracked.txt"
+        ]
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work",
+      "id": "work:status-after-commit",
+      "result": {
+        "body": {
+          "files": [
+            {
+              "additions": null,
+              "binary": false,
+              "code": "??",
+              "deletions": null,
+              "oldPath": null,
+              "path": "mixed/untracked-inside.txt",
+              "staged": false,
+              "unstaged": false,
+              "untracked": true
+            },
+            {
+              "additions": null,
+              "binary": false,
+              "code": "??",
+              "deletions": null,
+              "oldPath": null,
+              "path": "pure-untracked/a.txt",
+              "staged": false,
+              "unstaged": false,
+              "untracked": true
+            },
+            {
+              "additions": null,
+              "binary": false,
+              "code": "??",
+              "deletions": null,
+              "oldPath": null,
+              "path": "pure-untracked/nested/b.txt",
+              "staged": false,
+              "unstaged": false,
+              "untracked": true
+            }
+          ],
+          "hasHead": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repos",
+      "id": "work:repos-after",
+      "result": {
+        "body": {
+          "repos": [
+            {
+              "branch": "main",
+              "id": "fixture-root",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:13:20Z",
+                "sha": "c5d2c9d7c4faac69da747eb0999c7dd7fe3b16a9",
+                "subject": "Commit the working tree"
+              },
+              "name": "fixture-root",
+              "path": "<ROOT>/work/fixture-root"
+            }
+          ]
+        },
+        "status": 200
+      }
+    }
+  ],
+  "scenario": "work-matrix",
+  "schemaVersion": 1
+}

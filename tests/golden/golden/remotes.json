@@ -1,0 +1,241 @@
+{
+  "description": "local/remote branch listing, checkout of local, tracking and orphaned remote branches",
+  "fixtures": {
+    "firstCommit": "1455f1d2e1d00ff81951c7789fd88d12b1deb20d",
+    "layout": "origin bare remote + origin/main + origin/feature + stale refs/remotes/gone/stuck",
+    "origin": "<ROOT>/remotes/origin.git",
+    "secondCommit": "420c7e031026362c17e75ac3c325cab9b7d52a15"
+  },
+  "observations": [
+    {
+      "call": "GET /api/repo/fixture-root/branches",
+      "id": "remotes:branches",
+      "result": {
+        "body": {
+          "branches": [
+            {
+              "current": false,
+              "name": "feature",
+              "remote": false
+            },
+            {
+              "current": true,
+              "name": "main",
+              "remote": false
+            },
+            {
+              "current": false,
+              "name": "gone/stuck",
+              "remote": true
+            },
+            {
+              "current": false,
+              "name": "origin",
+              "remote": true
+            },
+            {
+              "current": false,
+              "name": "origin/feature",
+              "remote": true
+            },
+            {
+              "current": false,
+              "name": "origin/main",
+              "remote": true
+            }
+          ]
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "POST /api/repo/fixture-root/checkout?branch=feature",
+      "id": "remotes:checkout-local",
+      "result": {
+        "body": {
+          "branch": "feature",
+          "created": false,
+          "ok": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/branches",
+      "id": "remotes:branches-after-local",
+      "result": {
+        "body": {
+          "branches": [
+            {
+              "current": true,
+              "name": "feature",
+              "remote": false
+            },
+            {
+              "current": false,
+              "name": "main",
+              "remote": false
+            },
+            {
+              "current": false,
+              "name": "gone/stuck",
+              "remote": true
+            },
+            {
+              "current": false,
+              "name": "origin",
+              "remote": true
+            },
+            {
+              "current": false,
+              "name": "origin/feature",
+              "remote": true
+            },
+            {
+              "current": false,
+              "name": "origin/main",
+              "remote": true
+            }
+          ]
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "POST /api/repo/fixture-root/checkout?branch=feature",
+      "id": "remotes:checkout-current",
+      "result": {
+        "body": {
+          "branch": "feature",
+          "created": false,
+          "ok": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "POST /api/repo/fixture-root/checkout?branch=origin%2Fmain",
+      "id": "remotes:checkout-remote-tracked",
+      "result": {
+        "body": {
+          "branch": "main",
+          "created": false,
+          "ok": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "remotes:state-after-tracked",
+      "result": {
+        "hasHead": true,
+        "head": "420c7e031026362c17e75ac3c325cab9b7d52a15",
+        "refs": [
+          "refs/heads/feature 420c7e031026362c17e75ac3c325cab9b7d52a15",
+          "refs/heads/main 420c7e031026362c17e75ac3c325cab9b7d52a15",
+          "refs/remotes/gone/stuck 420c7e031026362c17e75ac3c325cab9b7d52a15",
+          "refs/remotes/origin/HEAD 420c7e031026362c17e75ac3c325cab9b7d52a15",
+          "refs/remotes/origin/feature 420c7e031026362c17e75ac3c325cab9b7d52a15",
+          "refs/remotes/origin/main 420c7e031026362c17e75ac3c325cab9b7d52a15"
+        ],
+        "staged": [],
+        "status": [],
+        "trackedFiles": [
+          "a.txt",
+          "b.txt"
+        ]
+      }
+    },
+    {
+      "call": "POST /api/repo/fixture-root/checkout?branch=gone%2Fstuck",
+      "id": "remotes:checkout-remote-orphan",
+      "result": {
+        "body": {
+          "branch": "stuck",
+          "created": true,
+          "ok": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/branches",
+      "id": "remotes:branches-after-orphan",
+      "result": {
+        "body": {
+          "branches": [
+            {
+              "current": false,
+              "name": "feature",
+              "remote": false
+            },
+            {
+              "current": false,
+              "name": "main",
+              "remote": false
+            },
+            {
+              "current": true,
+              "name": "stuck",
+              "remote": false
+            },
+            {
+              "current": false,
+              "name": "gone/stuck",
+              "remote": true
+            },
+            {
+              "current": false,
+              "name": "origin",
+              "remote": true
+            },
+            {
+              "current": false,
+              "name": "origin/feature",
+              "remote": true
+            },
+            {
+              "current": false,
+              "name": "origin/main",
+              "remote": true
+            }
+          ]
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "POST /api/repo/fixture-root/checkout?branch=nope",
+      "id": "remotes:checkout-missing",
+      "result": {
+        "body": {
+          "error": "git: not a branch: nope"
+        },
+        "status": 502
+      }
+    },
+    {
+      "call": "POST /api/repo/fixture-root/checkout?branch=",
+      "id": "remotes:checkout-empty",
+      "result": {
+        "body": {
+          "error": "invalid branch"
+        },
+        "status": 400
+      }
+    },
+    {
+      "call": "POST /api/repo/fixture-root/pull?branch=nope",
+      "id": "remotes:pull-missing",
+      "result": {
+        "body": {
+          "error": "git: not a local branch: nope"
+        },
+        "status": 502
+      }
+    }
+  ],
+  "scenario": "remotes",
+  "schemaVersion": 1
+}

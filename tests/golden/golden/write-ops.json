@@ -1,0 +1,375 @@
+{
+  "description": "side effects of add-untracked, unstage-added, remove-untracked and commit",
+  "fixtures": {
+    "addRepo": "<ROOT>/write/fixture-root/add-untracked",
+    "mixedRepo": "<ROOT>/write/fixture-root/commit-mixed",
+    "modeRepo": "<ROOT>/write/fixture-root/chmod",
+    "removeRepo": "<ROOT>/write/fixture-root/remove-untracked",
+    "root": "<ROOT>/write/fixture-root",
+    "unstageRepo": "<ROOT>/write/fixture-root/unstage-added",
+    "untrackedOnlyRepo": "<ROOT>/write/fixture-root/commit-untracked-only"
+  },
+  "observations": [
+    {
+      "call": "repoState(repo)",
+      "id": "add:state-before",
+      "result": {
+        "hasHead": true,
+        "head": "e0dd271834812b8a8668ef4e2dfcb0e6cf06f266",
+        "refs": [
+          "refs/heads/main e0dd271834812b8a8668ef4e2dfcb0e6cf06f266"
+        ],
+        "staged": [],
+        "status": [
+          "?? notes/a.md",
+          "?? notes/nested/b.md"
+        ],
+        "trackedFiles": [
+          "keep.txt"
+        ]
+      }
+    },
+    {
+      "call": "POST /api/repo/add-untracked/work/untracked?file=notes",
+      "id": "add:directory",
+      "result": {
+        "body": {
+          "file": "notes",
+          "ok": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "add:state-after",
+      "result": {
+        "hasHead": true,
+        "head": "e0dd271834812b8a8668ef4e2dfcb0e6cf06f266",
+        "refs": [
+          "refs/heads/main e0dd271834812b8a8668ef4e2dfcb0e6cf06f266"
+        ],
+        "staged": [
+          "A",
+          "notes/a.md",
+          "A",
+          "notes/nested/b.md"
+        ],
+        "status": [
+          "A  notes/a.md",
+          "A  notes/nested/b.md"
+        ],
+        "trackedFiles": [
+          "keep.txt"
+        ]
+      }
+    },
+    {
+      "call": "POST /api/repo/add-untracked/work/untracked?file=notes",
+      "id": "add:directory-again",
+      "result": {
+        "body": {
+          "error": "directory contains tracked changes; add untracked files individually: notes"
+        },
+        "status": 400
+      }
+    },
+    {
+      "call": "POST /api/repo/add-untracked/work/untracked?file=notes%2Fa.md",
+      "id": "add:single-file",
+      "result": {
+        "body": {
+          "error": "not an untracked file: notes/a.md"
+        },
+        "status": 400
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "unstage:state-before",
+      "result": {
+        "hasHead": true,
+        "head": "ec8549bb572422c78d3bf00eb8914cf879d26eec",
+        "refs": [
+          "refs/heads/main ec8549bb572422c78d3bf00eb8914cf879d26eec"
+        ],
+        "staged": [
+          "A",
+          "newdir/x.txt",
+          "A",
+          "newfile.txt"
+        ],
+        "status": [
+          "A  newdir/x.txt",
+          "A  newfile.txt"
+        ],
+        "trackedFiles": [
+          "base.txt"
+        ]
+      }
+    },
+    {
+      "call": "DELETE /api/repo/unstage-added/work/added?file=newdir",
+      "id": "unstage:directory",
+      "result": {
+        "body": {
+          "file": "newdir",
+          "ok": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "unstage:state-after",
+      "result": {
+        "hasHead": true,
+        "head": "ec8549bb572422c78d3bf00eb8914cf879d26eec",
+        "refs": [
+          "refs/heads/main ec8549bb572422c78d3bf00eb8914cf879d26eec"
+        ],
+        "staged": [
+          "A",
+          "newfile.txt"
+        ],
+        "status": [
+          "A  newfile.txt",
+          "?? newdir/x.txt"
+        ],
+        "trackedFiles": [
+          "base.txt"
+        ]
+      }
+    },
+    {
+      "call": "DELETE /api/repo/unstage-added/work/added?file=newdir",
+      "id": "unstage:directory-again",
+      "result": {
+        "body": {
+          "error": "directory contains changes that are not newly added: newdir"
+        },
+        "status": 400
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "remove:state-before",
+      "result": {
+        "hasHead": true,
+        "head": "fba700376400e3f91383f2d8dfac5c07dfc30c2a",
+        "refs": [
+          "refs/heads/main fba700376400e3f91383f2d8dfac5c07dfc30c2a"
+        ],
+        "staged": [],
+        "status": [
+          "?? one.txt",
+          "?? tree/leaf.txt"
+        ],
+        "trackedFiles": [
+          "keep.txt"
+        ]
+      }
+    },
+    {
+      "call": "DELETE /api/repo/remove-untracked/work/untracked?file=one.txt",
+      "id": "remove:file",
+      "result": {
+        "body": {
+          "file": "one.txt",
+          "ok": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "remove:state-after-file",
+      "result": {
+        "hasHead": true,
+        "head": "fba700376400e3f91383f2d8dfac5c07dfc30c2a",
+        "refs": [
+          "refs/heads/main fba700376400e3f91383f2d8dfac5c07dfc30c2a"
+        ],
+        "staged": [],
+        "status": [
+          "?? tree/leaf.txt"
+        ],
+        "trackedFiles": [
+          "keep.txt"
+        ]
+      }
+    },
+    {
+      "call": "DELETE /api/repo/remove-untracked/work/untracked?file=tree",
+      "id": "remove:directory",
+      "result": {
+        "body": {
+          "error": "file not among working tree changes: tree"
+        },
+        "status": 404
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "remove:state-after-directory",
+      "result": {
+        "hasHead": true,
+        "head": "fba700376400e3f91383f2d8dfac5c07dfc30c2a",
+        "refs": [
+          "refs/heads/main fba700376400e3f91383f2d8dfac5c07dfc30c2a"
+        ],
+        "staged": [],
+        "status": [
+          "?? tree/leaf.txt"
+        ],
+        "trackedFiles": [
+          "keep.txt"
+        ]
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "untracked-only:state",
+      "result": {
+        "hasHead": true,
+        "head": "8228487326d40c067067edcb551104f06bbe408c",
+        "refs": [
+          "refs/heads/main 8228487326d40c067067edcb551104f06bbe408c"
+        ],
+        "staged": [],
+        "status": [
+          "?? loose.txt"
+        ],
+        "trackedFiles": [
+          "base.txt"
+        ]
+      }
+    },
+    {
+      "call": "POST /api/repo/commit-untracked-only/work/commit +json",
+      "id": "untracked-only:commit",
+      "result": {
+        "body": {
+          "error": "no tracked changes to commit"
+        },
+        "status": 400
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "untracked-only:state-after",
+      "result": {
+        "hasHead": true,
+        "head": "8228487326d40c067067edcb551104f06bbe408c",
+        "refs": [
+          "refs/heads/main 8228487326d40c067067edcb551104f06bbe408c"
+        ],
+        "staged": [],
+        "status": [
+          "?? loose.txt"
+        ],
+        "trackedFiles": [
+          "base.txt"
+        ]
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "mixed:state-before",
+      "result": {
+        "hasHead": true,
+        "head": "e5378b597af1e8dc55087dff8b2b7fe84f455787",
+        "refs": [
+          "refs/heads/main e5378b597af1e8dc55087dff8b2b7fe84f455787"
+        ],
+        "staged": [
+          "A",
+          "staged-new.txt"
+        ],
+        "status": [
+          " M base.txt",
+          "A  staged-new.txt",
+          "?? loose.txt"
+        ],
+        "trackedFiles": [
+          "base.txt"
+        ]
+      }
+    },
+    {
+      "call": "POST /api/repo/commit-mixed/work/commit +json",
+      "id": "mixed:commit",
+      "result": {
+        "body": {
+          "ok": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "mixed:state-after",
+      "result": {
+        "hasHead": true,
+        "head": "6607dc0deba3e545b2c6f03036f4459f7df7b323",
+        "refs": [
+          "refs/heads/main 6607dc0deba3e545b2c6f03036f4459f7df7b323"
+        ],
+        "staged": [],
+        "status": [
+          "?? loose.txt"
+        ],
+        "trackedFiles": [
+          "base.txt",
+          "staged-new.txt"
+        ]
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "chmod:state-before",
+      "result": {
+        "hasHead": true,
+        "head": "2da87426a973335e8b87a26e42f54ca56f5af28f",
+        "refs": [
+          "refs/heads/main 2da87426a973335e8b87a26e42f54ca56f5af28f"
+        ],
+        "staged": [],
+        "status": [
+          " M tool.sh"
+        ],
+        "trackedFiles": [
+          "tool.sh"
+        ]
+      }
+    },
+    {
+      "call": "POST /api/repo/chmod/work/commit +json",
+      "id": "chmod:commit",
+      "result": {
+        "body": {
+          "ok": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "chmod:state-after",
+      "result": {
+        "hasHead": true,
+        "head": "ac90aa3910858748e4f7ec5a171535905bd71aa5",
+        "refs": [
+          "refs/heads/main ac90aa3910858748e4f7ec5a171535905bd71aa5"
+        ],
+        "staged": [],
+        "status": [],
+        "trackedFiles": [
+          "tool.sh"
+        ]
+      }
+    }
+  ],
+  "scenario": "write-ops",
+  "schemaVersion": 1
+}

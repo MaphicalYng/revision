@@ -1,0 +1,22 @@
+[package]
+name = "revision-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "Native command-line entry points for revision"
+
+[[bin]]
+name = "revision"
+path = "src/main.rs"
+
+[[bin]]
+name = "revision-internal"
+path = "src/internal.rs"
+
+[dependencies]
+revision-core = { path = "../revision-core" }
+revision-api = { path = "../revision-api" }
+tokio = { workspace = true }
+clap = { workspace = true }

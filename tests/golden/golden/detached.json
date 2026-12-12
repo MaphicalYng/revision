@@ -1,0 +1,108 @@
+{
+  "description": "detached HEAD: null branch, pseudo branch entry, log from HEAD",
+  "fixtures": {
+    "detachedAt": "91cfa54690ddc962b9a6a5d68b2e65a654de9d70",
+    "layout": "detached HEAD at the first of two commits"
+  },
+  "observations": [
+    {
+      "call": "GET /api/repos",
+      "id": "detached:repos",
+      "result": {
+        "body": {
+          "repos": [
+            {
+              "branch": null,
+              "id": "fixture-root",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:23:20Z",
+                "sha": "91cfa54690ddc962b9a6a5d68b2e65a654de9d70",
+                "subject": "First commit"
+              },
+              "name": "fixture-root",
+              "path": "<ROOT>/detached/fixture-root"
+            }
+          ]
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/branches",
+      "id": "detached:branches",
+      "result": {
+        "body": {
+          "branches": [
+            {
+              "current": true,
+              "name": "(HEAD detached at 91cfa54)",
+              "remote": false
+            },
+            {
+              "current": false,
+              "name": "main",
+              "remote": false
+            }
+          ]
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/log",
+      "id": "detached:log",
+      "result": {
+        "body": {
+          "commits": [
+            {
+              "author": "Golden Author",
+              "date": "2023-11-14T22:23:20Z",
+              "email": "author@example.com",
+              "parents": 0,
+              "sha": "91cfa54690ddc962b9a6a5d68b2e65a654de9d70",
+              "shortSha": "91cfa54",
+              "subject": "First commit"
+            }
+          ],
+          "hasMore": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/91cfa54690ddc962b9a6a5d68b2e65a654de9d70",
+      "id": "detached:commit",
+      "result": {
+        "body": {
+          "additions": 1,
+          "author": "Golden Author",
+          "body": "",
+          "date": "2023-11-14T22:23:20Z",
+          "deletions": 0,
+          "diffBase": null,
+          "email": "author@example.com",
+          "files": [
+            {
+              "additions": 1,
+              "binary": false,
+              "deletions": 0,
+              "oldPath": null,
+              "path": "one.txt",
+              "status": "added"
+            }
+          ],
+          "filesChanged": 1,
+          "isMerge": false,
+          "parents": [],
+          "sha": "91cfa54690ddc962b9a6a5d68b2e65a654de9d70",
+          "shortSha": "91cfa54",
+          "subject": "First commit"
+        },
+        "status": 200
+      }
+    }
+  ],
+  "scenario": "detached",
+  "schemaVersion": 1
+}

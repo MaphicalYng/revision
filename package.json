@@ -1,9 +1,9 @@
 {
   "name": "@maphicalyng/revision",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Zero-dependency web UI for browsing local git repos: branches, commit history, and side-by-side diffs with aligned line numbers",
   "type": "module",
-  "main": "dist/desktop/main.js",
+  "main": "bin/revision.js",
   "license": "MIT",
   "author": "MaphicalYng",
   "repository": {
@@ -19,11 +19,16 @@
   },
   "files": [
     "bin",
-    "dist",
     "docs",
     "README.md",
     "LICENSE"
   ],
+  "optionalDependencies": {
+    "@maphicalyng/revision-darwin-arm64": "0.6.0",
+    "@maphicalyng/revision-darwin-x64": "0.6.0",
+    "@maphicalyng/revision-linux-x64": "0.6.0",
+    "@maphicalyng/revision-win32-x64": "0.6.0"
+  },
   "publishConfig": {
     "registry": "https://registry.npmjs.org/"
   },
@@ -31,12 +36,25 @@
     "node": ">=18"
   },
   "scripts": {
-    "build": "node scripts/build-version.mjs && tsc -p tsconfig.json",
+    "build": "node scripts/build-version.mjs && tsc -p tsconfig.json && node scripts/build-page.mjs",
     "demo": "node scripts/demo.mjs",
     "dev:desktop": "npm run build && electron .",
     "dist:desktop": "npm run build && electron-builder --publish never && node scripts/pack-dmg-lzma.mjs",
-    "test": "node --test \"tests/*.test.mjs\"",
-    "prepublishOnly": "npm run build"
+    "pretest": "npm run build && cargo build -p revision-cli --bins",
+    "test": "node --test \"tests/*.test.mjs\" \"apps/desktop/scripts/*.test.mjs\"",
+    "prepublishOnly": "node scripts/build-page.mjs --check && node scripts/build-tauri-ui.mjs --check && node scripts/package-native.mjs --check --all && node scripts/sync-version.mjs --check",
+    "build:page": "node scripts/build-page.mjs",
+    "build:native": "node scripts/build-page.mjs && cargo build --release -p revision-cli --bins",
+    "package:native": "node scripts/package-native.mjs",
+    "version:check": "node scripts/sync-version.mjs --check",
+    "version:sync": "node scripts/sync-version.mjs",
+    "test:golden:rust": "cargo build -p revision-golden -p revision-cli --bins && node tests/golden/cli.mjs --backend rust --check",
+    "build:tauri:ui": "node scripts/build-tauri-ui.mjs",
+    "tauri:check": "node scripts/build-tauri-ui.mjs --check",
+    "tauri:dev": "npm run build && node scripts/package-tauri.mjs --dev",
+    "tauri:build": "npm run build && node scripts/package-tauri.mjs",
+    "tauri:bundle": "npm run build && node scripts/package-tauri.mjs",
+    "tauri:icon": "tauri icon build/icon.png --output apps/desktop/src-tauri/icons"
   },
   "keywords": [
     "git",
@@ -48,6 +66,7 @@
     "cli"
   ],
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
     "@types/node": "^22.0.0",
     "electron": "^45.0.0",
     "electron-builder": "^26.18.0",

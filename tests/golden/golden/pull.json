@@ -1,0 +1,223 @@
+{
+  "description": "fast-forward pull on the current branch, ref-only update for another branch, non-ff and broken upstream errors",
+  "fixtures": {
+    "current": {
+      "origin": "<ROOT>/pull/fixture-root/current.git",
+      "repo": "<ROOT>/pull/fixture-root/current",
+      "upstreamCommit": "f4b7ceb165d7666f5c604cdb68c2be7df9f5bb00"
+    },
+    "missingRemote": {
+      "repo": "<ROOT>/pull/fixture-root/missing-remote"
+    },
+    "noUpstream": {
+      "repo": "<ROOT>/pull/fixture-root/no-upstream"
+    },
+    "nonFf": {
+      "localCommit": "cc7a714e62f0b30de708f7f49c8f10b427eb208c",
+      "repo": "<ROOT>/pull/fixture-root/non-ff"
+    },
+    "note": "a branch whose configured remote was deleted and a branch with no upstream both resolve to the same \"no upstream configured for branch: solo\" error — pull cannot tell the two apart",
+    "other": {
+      "repo": "<ROOT>/pull/fixture-root/other",
+      "upstreamCommit": "9801b5aa1e12cc1bbcbb0f0c94e3ecda7c4226a0"
+    },
+    "root": "<ROOT>/pull/fixture-root"
+  },
+  "observations": [
+    {
+      "call": "repoState(repo)",
+      "id": "pull:current-before",
+      "result": {
+        "hasHead": true,
+        "head": "7c6138873a916423d075aca8c11f40a4d613858d",
+        "refs": [
+          "refs/heads/main 7c6138873a916423d075aca8c11f40a4d613858d",
+          "refs/remotes/origin/HEAD 7c6138873a916423d075aca8c11f40a4d613858d",
+          "refs/remotes/origin/main 7c6138873a916423d075aca8c11f40a4d613858d"
+        ],
+        "staged": [],
+        "status": [],
+        "trackedFiles": [
+          "f.txt"
+        ]
+      }
+    },
+    {
+      "call": "POST /api/repo/current/pull?branch=main",
+      "id": "pull:current",
+      "result": {
+        "body": {
+          "branch": "main",
+          "ok": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "pull:current-after",
+      "result": {
+        "hasHead": true,
+        "head": "f4b7ceb165d7666f5c604cdb68c2be7df9f5bb00",
+        "refs": [
+          "refs/heads/main f4b7ceb165d7666f5c604cdb68c2be7df9f5bb00",
+          "refs/remotes/origin/HEAD f4b7ceb165d7666f5c604cdb68c2be7df9f5bb00",
+          "refs/remotes/origin/main f4b7ceb165d7666f5c604cdb68c2be7df9f5bb00"
+        ],
+        "staged": [],
+        "status": [],
+        "trackedFiles": [
+          "f.txt"
+        ]
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "pull:other-before",
+      "result": {
+        "hasHead": true,
+        "head": "b3fdddf39e20abbb5a0686a64c1d95b1f6de204d",
+        "refs": [
+          "refs/heads/feature b3fdddf39e20abbb5a0686a64c1d95b1f6de204d",
+          "refs/heads/main b3fdddf39e20abbb5a0686a64c1d95b1f6de204d",
+          "refs/remotes/origin/HEAD b3fdddf39e20abbb5a0686a64c1d95b1f6de204d",
+          "refs/remotes/origin/feature b3fdddf39e20abbb5a0686a64c1d95b1f6de204d",
+          "refs/remotes/origin/main b3fdddf39e20abbb5a0686a64c1d95b1f6de204d"
+        ],
+        "staged": [],
+        "status": [],
+        "trackedFiles": [
+          "f.txt"
+        ]
+      }
+    },
+    {
+      "call": "POST /api/repo/other/pull?branch=feature",
+      "id": "pull:other",
+      "result": {
+        "body": {
+          "branch": "feature",
+          "ok": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "pull:other-after",
+      "result": {
+        "hasHead": true,
+        "head": "b3fdddf39e20abbb5a0686a64c1d95b1f6de204d",
+        "refs": [
+          "refs/heads/feature 9801b5aa1e12cc1bbcbb0f0c94e3ecda7c4226a0",
+          "refs/heads/main b3fdddf39e20abbb5a0686a64c1d95b1f6de204d",
+          "refs/remotes/origin/HEAD b3fdddf39e20abbb5a0686a64c1d95b1f6de204d",
+          "refs/remotes/origin/feature 9801b5aa1e12cc1bbcbb0f0c94e3ecda7c4226a0",
+          "refs/remotes/origin/main b3fdddf39e20abbb5a0686a64c1d95b1f6de204d"
+        ],
+        "staged": [],
+        "status": [],
+        "trackedFiles": [
+          "f.txt"
+        ]
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "pull:non-ff-before",
+      "result": {
+        "hasHead": true,
+        "head": "19e9ebb2ae4bb3a100119218ba6eb23e67628b16",
+        "refs": [
+          "refs/heads/feature cc7a714e62f0b30de708f7f49c8f10b427eb208c",
+          "refs/heads/main 19e9ebb2ae4bb3a100119218ba6eb23e67628b16",
+          "refs/remotes/origin/HEAD 19e9ebb2ae4bb3a100119218ba6eb23e67628b16",
+          "refs/remotes/origin/feature 19e9ebb2ae4bb3a100119218ba6eb23e67628b16",
+          "refs/remotes/origin/main 19e9ebb2ae4bb3a100119218ba6eb23e67628b16"
+        ],
+        "staged": [],
+        "status": [],
+        "trackedFiles": [
+          "f.txt"
+        ]
+      }
+    },
+    {
+      "call": "POST /api/repo/non-ff/pull?branch=feature",
+      "id": "pull:non-ff",
+      "result": {
+        "body": {
+          "error": "git: From <ROOT>/pull/fixture-root/non-ff · ! [rejected] feature    -> feature  (non-fast-forward) · 19e9ebb..8a55205 feature    -> origin/feature"
+        },
+        "status": 502
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "pull:non-ff-after",
+      "result": {
+        "hasHead": true,
+        "head": "19e9ebb2ae4bb3a100119218ba6eb23e67628b16",
+        "refs": [
+          "refs/heads/feature cc7a714e62f0b30de708f7f49c8f10b427eb208c",
+          "refs/heads/main 19e9ebb2ae4bb3a100119218ba6eb23e67628b16",
+          "refs/remotes/origin/HEAD 19e9ebb2ae4bb3a100119218ba6eb23e67628b16",
+          "refs/remotes/origin/feature 8a55205004b8ff3c7f6013bd0397ad27d506f585",
+          "refs/remotes/origin/main 19e9ebb2ae4bb3a100119218ba6eb23e67628b16"
+        ],
+        "staged": [],
+        "status": [],
+        "trackedFiles": [
+          "f.txt"
+        ]
+      }
+    },
+    {
+      "call": "POST /api/repo/missing-remote/pull?branch=solo",
+      "id": "pull:missing-remote",
+      "result": {
+        "body": {
+          "error": "git: no upstream configured for branch: solo"
+        },
+        "status": 502
+      }
+    },
+    {
+      "call": "POST /api/repo/no-upstream/pull?branch=solo",
+      "id": "pull:no-upstream",
+      "result": {
+        "body": {
+          "error": "git: no upstream configured for branch: solo"
+        },
+        "status": 502
+      }
+    },
+    {
+      "call": "POST /api/repo/current/pull?branch=nope",
+      "id": "pull:unknown-branch",
+      "result": {
+        "body": {
+          "error": "git: not a local branch: nope"
+        },
+        "status": 502
+      }
+    },
+    {
+      "call": "POST /api/repo/current/pull?branch=",
+      "id": "pull:invalid-empty",
+      "result": {
+        "body": {
+          "error": "invalid branch"
+        },
+        "status": 400
+      }
+    },
+    {
+      "call": "remoteUrl(repo)",
+      "id": "pull:remote-url",
+      "result": "<ROOT>/pull/fixture-root/current.git"
+    }
+  ],
+  "scenario": "pull",
+  "schemaVersion": 1
+}

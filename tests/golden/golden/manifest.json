@@ -1,0 +1,23 @@
+{
+  "environment": {
+    "arch": "arm64",
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "node": "v24.24.0",
+    "platform": "darwin"
+  },
+  "generator": "tests/golden/cli.mjs",
+  "referenceCommit": "5669496fc2fe124720c19ffcf9249453a3ebbb1b",
+  "scenarios": [
+    {
+      "description": "unborn HEAD: status, diffs without a base revision and the first commit",
+      "file": "unborn.json",
+      "name": "unborn",
+      "observations": 15
+    }
+  ],
+  "schemaVersion": 1,
+  "totals": {
+    "observations": 15,
+    "scenarios": 1
+  }
+}

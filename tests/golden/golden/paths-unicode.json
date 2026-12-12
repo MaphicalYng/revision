@@ -1,0 +1,707 @@
+{
+  "description": "spaces, CJK, quote/backslash/tab/newline paths in commit files, diffs and work status",
+  "fixtures": {
+    "firstCommit": "52fff1e2aed6ea4f6feda3062be8af8d37abc96c",
+    "paths": [
+      "plain.txt",
+      "with space.txt",
+      "中文-文件名.txt",
+      "quote\"inside.txt",
+      "back\\slash.txt",
+      "tab\tinside.txt",
+      "line\nbreak.txt",
+      "mixed dir/日本語 file.txt"
+    ],
+    "rename": {
+      "from": "with space.txt",
+      "to": "renamed with space.txt"
+    },
+    "secondCommit": "b665910a83dc42289b797eb5afc4bfed0b7a79a2",
+    "workChanges": [
+      "plain.txt (modified)",
+      "新規/未跟踪.txt (untracked)"
+    ]
+  },
+  "observations": [
+    {
+      "call": "GET /api/repo/fixture-root/commit/52fff1e2aed6ea4f6feda3062be8af8d37abc96c",
+      "id": "paths:commit-1",
+      "result": {
+        "body": {
+          "additions": 8,
+          "author": "Golden Author",
+          "body": "",
+          "date": "2023-11-14T22:32:20Z",
+          "deletions": 0,
+          "diffBase": null,
+          "email": "author@example.com",
+          "files": [
+            {
+              "additions": null,
+              "binary": false,
+              "deletions": null,
+              "oldPath": null,
+              "path": "back\\slash.txt",
+              "status": "added"
+            },
+            {
+              "additions": null,
+              "binary": false,
+              "deletions": null,
+              "oldPath": null,
+              "path": "line\nbreak.txt",
+              "status": "added"
+            },
+            {
+              "additions": null,
+              "binary": false,
+              "deletions": null,
+              "oldPath": null,
+              "path": "mixed dir/日本語 file.txt",
+              "status": "added"
+            },
+            {
+              "additions": 1,
+              "binary": false,
+              "deletions": 0,
+              "oldPath": null,
+              "path": "plain.txt",
+              "status": "added"
+            },
+            {
+              "additions": null,
+              "binary": false,
+              "deletions": null,
+              "oldPath": null,
+              "path": "quote\"inside.txt",
+              "status": "added"
+            },
+            {
+              "additions": null,
+              "binary": false,
+              "deletions": null,
+              "oldPath": null,
+              "path": "tab\tinside.txt",
+              "status": "added"
+            },
+            {
+              "additions": 1,
+              "binary": false,
+              "deletions": 0,
+              "oldPath": null,
+              "path": "with space.txt",
+              "status": "added"
+            },
+            {
+              "additions": null,
+              "binary": false,
+              "deletions": null,
+              "oldPath": null,
+              "path": "中文-文件名.txt",
+              "status": "added"
+            }
+          ],
+          "filesChanged": 8,
+          "isMerge": false,
+          "parents": [],
+          "sha": "52fff1e2aed6ea4f6feda3062be8af8d37abc96c",
+          "shortSha": "52fff1e",
+          "subject": "Add paths with awkward names"
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/52fff1e2aed6ea4f6feda3062be8af8d37abc96c/diff?file=plain.txt",
+      "id": "paths:commit-diff:\"plain.txt\"",
+      "result": {
+        "body": {
+          "base": null,
+          "binary": false,
+          "bytes": 134,
+          "counts": {
+            "additions": 1,
+            "deletions": 0
+          },
+          "file": "plain.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "content 0",
+                  "type": "add"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 0,
+              "oldStart": 0,
+              "rows": [
+                {
+                  "newNo": 1,
+                  "newText": "content 0",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                }
+              ]
+            }
+          ],
+          "sha": "52fff1e2aed6ea4f6feda3062be8af8d37abc96c",
+          "status": "added",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/52fff1e2aed6ea4f6feda3062be8af8d37abc96c/diff?file=with%20space.txt",
+      "id": "paths:commit-diff:\"with space.txt\"",
+      "result": {
+        "body": {
+          "base": null,
+          "binary": false,
+          "bytes": 150,
+          "counts": {
+            "additions": 1,
+            "deletions": 0
+          },
+          "file": "with space.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "content 1",
+                  "type": "add"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 0,
+              "oldStart": 0,
+              "rows": [
+                {
+                  "newNo": 1,
+                  "newText": "content 1",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                }
+              ]
+            }
+          ],
+          "sha": "52fff1e2aed6ea4f6feda3062be8af8d37abc96c",
+          "status": "added",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/52fff1e2aed6ea4f6feda3062be8af8d37abc96c/diff?file=%E4%B8%AD%E6%96%87-%E6%96%87%E4%BB%B6%E5%90%8D.txt",
+      "id": "paths:commit-diff:\"中文-文件名.txt\"",
+      "result": {
+        "body": {
+          "base": null,
+          "binary": false,
+          "bytes": 308,
+          "counts": {
+            "additions": 1,
+            "deletions": 0
+          },
+          "file": "中文-文件名.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "content 2",
+                  "type": "add"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 0,
+              "oldStart": 0,
+              "rows": [
+                {
+                  "newNo": 1,
+                  "newText": "content 2",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                }
+              ]
+            }
+          ],
+          "sha": "52fff1e2aed6ea4f6feda3062be8af8d37abc96c",
+          "status": "added",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/52fff1e2aed6ea4f6feda3062be8af8d37abc96c/diff?file=quote%22inside.txt",
+      "id": "paths:commit-diff:\"quote\\\"inside.txt\"",
+      "result": {
+        "body": {
+          "base": null,
+          "binary": false,
+          "bytes": 164,
+          "counts": {
+            "additions": 1,
+            "deletions": 0
+          },
+          "file": "quote\"inside.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "content 3",
+                  "type": "add"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 0,
+              "oldStart": 0,
+              "rows": [
+                {
+                  "newNo": 1,
+                  "newText": "content 3",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                }
+              ]
+            }
+          ],
+          "sha": "52fff1e2aed6ea4f6feda3062be8af8d37abc96c",
+          "status": "added",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/52fff1e2aed6ea4f6feda3062be8af8d37abc96c/diff?file=back%5Cslash.txt",
+      "id": "paths:commit-diff:\"back\\\\slash.txt\"",
+      "result": {
+        "body": {
+          "base": null,
+          "binary": false,
+          "bytes": 158,
+          "counts": {
+            "additions": 1,
+            "deletions": 0
+          },
+          "file": "back\\slash.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "content 4",
+                  "type": "add"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 0,
+              "oldStart": 0,
+              "rows": [
+                {
+                  "newNo": 1,
+                  "newText": "content 4",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                }
+              ]
+            }
+          ],
+          "sha": "52fff1e2aed6ea4f6feda3062be8af8d37abc96c",
+          "status": "added",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/52fff1e2aed6ea4f6feda3062be8af8d37abc96c/diff?file=tab%09inside.txt",
+      "id": "paths:commit-diff:\"tab\\tinside.txt\"",
+      "result": {
+        "body": {
+          "base": null,
+          "binary": false,
+          "bytes": 158,
+          "counts": {
+            "additions": 1,
+            "deletions": 0
+          },
+          "file": "tab\tinside.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "content 5",
+                  "type": "add"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 0,
+              "oldStart": 0,
+              "rows": [
+                {
+                  "newNo": 1,
+                  "newText": "content 5",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                }
+              ]
+            }
+          ],
+          "sha": "52fff1e2aed6ea4f6feda3062be8af8d37abc96c",
+          "status": "added",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/52fff1e2aed6ea4f6feda3062be8af8d37abc96c/diff?file=line%0Abreak.txt",
+      "id": "paths:commit-diff:\"line\\nbreak.txt\"",
+      "result": {
+        "body": {
+          "base": null,
+          "binary": false,
+          "bytes": 158,
+          "counts": {
+            "additions": 1,
+            "deletions": 0
+          },
+          "file": "line\nbreak.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "content 6",
+                  "type": "add"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 0,
+              "oldStart": 0,
+              "rows": [
+                {
+                  "newNo": 1,
+                  "newText": "content 6",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                }
+              ]
+            }
+          ],
+          "sha": "52fff1e2aed6ea4f6feda3062be8af8d37abc96c",
+          "status": "added",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/52fff1e2aed6ea4f6feda3062be8af8d37abc96c/diff?file=mixed%20dir%2F%E6%97%A5%E6%9C%AC%E8%AA%9E%20file.txt",
+      "id": "paths:commit-diff:\"mixed dir/日本語 file.txt\"",
+      "result": {
+        "body": {
+          "base": null,
+          "binary": false,
+          "bytes": 279,
+          "counts": {
+            "additions": 1,
+            "deletions": 0
+          },
+          "file": "mixed dir/日本語 file.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "content 7",
+                  "type": "add"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 0,
+              "oldStart": 0,
+              "rows": [
+                {
+                  "newNo": 1,
+                  "newText": "content 7",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                }
+              ]
+            }
+          ],
+          "sha": "52fff1e2aed6ea4f6feda3062be8af8d37abc96c",
+          "status": "added",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/b665910a83dc42289b797eb5afc4bfed0b7a79a2",
+      "id": "paths:commit-2",
+      "result": {
+        "body": {
+          "additions": 1,
+          "author": "Golden Author",
+          "body": "",
+          "date": "2023-11-14T22:33:20Z",
+          "deletions": 1,
+          "diffBase": "52fff1e2aed6ea4f6feda3062be8af8d37abc96c",
+          "email": "author@example.com",
+          "files": [
+            {
+              "additions": 0,
+              "binary": false,
+              "deletions": 0,
+              "oldPath": "with space.txt",
+              "path": "renamed with space.txt",
+              "status": "renamed"
+            },
+            {
+              "additions": null,
+              "binary": false,
+              "deletions": null,
+              "oldPath": null,
+              "path": "中文-文件名.txt",
+              "status": "modified"
+            }
+          ],
+          "filesChanged": 2,
+          "isMerge": false,
+          "parents": [
+            "52fff1e2aed6ea4f6feda3062be8af8d37abc96c"
+          ],
+          "sha": "b665910a83dc42289b797eb5afc4bfed0b7a79a2",
+          "shortSha": "b665910",
+          "subject": "Rename and modify"
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/b665910a83dc42289b797eb5afc4bfed0b7a79a2/diff?file=renamed%20with%20space.txt",
+      "id": "paths:commit-diff-rename",
+      "result": {
+        "body": {
+          "base": "52fff1e2aed6ea4f6feda3062be8af8d37abc96c",
+          "binary": false,
+          "bytes": 174,
+          "counts": {
+            "additions": 1,
+            "deletions": 0
+          },
+          "file": "renamed with space.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "content 1",
+                  "type": "add"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 0,
+              "oldStart": 0,
+              "rows": [
+                {
+                  "newNo": 1,
+                  "newText": "content 1",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                }
+              ]
+            }
+          ],
+          "sha": "b665910a83dc42289b797eb5afc4bfed0b7a79a2",
+          "status": "renamed",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work",
+      "id": "paths:work",
+      "result": {
+        "body": {
+          "files": [
+            {
+              "additions": 1,
+              "binary": false,
+              "code": " M",
+              "deletions": 1,
+              "oldPath": null,
+              "path": "plain.txt",
+              "staged": false,
+              "unstaged": true,
+              "untracked": false
+            },
+            {
+              "additions": null,
+              "binary": false,
+              "code": "??",
+              "deletions": null,
+              "oldPath": null,
+              "path": "新規/未跟踪.txt",
+              "staged": false,
+              "unstaged": false,
+              "untracked": true
+            }
+          ],
+          "hasHead": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/diff?file=plain.txt",
+      "id": "paths:work-diff-modified",
+      "result": {
+        "body": {
+          "binary": false,
+          "bytes": 141,
+          "counts": {
+            "additions": 1,
+            "deletions": 1
+          },
+          "file": "plain.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "content 0",
+                  "type": "del"
+                },
+                {
+                  "text": "working tree change",
+                  "type": "add"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 1,
+              "oldStart": 1,
+              "rows": [
+                {
+                  "newNo": 1,
+                  "newText": "working tree change",
+                  "oldNo": 1,
+                  "oldText": "content 0",
+                  "paired": true
+                }
+              ]
+            }
+          ],
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/diff?file=%E6%96%B0%E8%A6%8F%2F%E6%9C%AA%E8%B7%9F%E8%B8%AA.txt",
+      "id": "paths:work-diff-untracked",
+      "result": {
+        "body": {
+          "binary": false,
+          "bytes": 311,
+          "counts": {
+            "additions": 1,
+            "deletions": 0
+          },
+          "file": "新規/未跟踪.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "untracked 内容",
+                  "type": "add"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 0,
+              "oldStart": 0,
+              "rows": [
+                {
+                  "newNo": 1,
+                  "newText": "untracked 内容",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                }
+              ]
+            }
+          ],
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/file?file=%E6%96%B0%E8%A6%8F%2F%E6%9C%AA%E8%B7%9F%E8%B8%AA.txt",
+      "id": "paths:work-file-untracked",
+      "result": {
+        "body": {
+          "file": "新規/未跟踪.txt",
+          "new": null,
+          "old": null,
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/file?file=absent.txt",
+      "id": "paths:work-file-missing",
+      "result": {
+        "body": {
+          "error": "file not among working tree changes: absent.txt"
+        },
+        "status": 404
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/file?file=%2Fetc%2Fpasswd",
+      "id": "paths:invalid-absolute",
+      "result": {
+        "body": {
+          "error": "invalid file path"
+        },
+        "status": 400
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/file?file=..%2Fescape.txt",
+      "id": "paths:invalid-traversal",
+      "result": {
+        "body": {
+          "error": "invalid file path"
+        },
+        "status": 400
+      }
+    }
+  ],
+  "scenario": "paths-unicode",
+  "schemaVersion": 1
+}

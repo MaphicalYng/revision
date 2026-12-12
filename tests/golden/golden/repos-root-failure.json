@@ -1,0 +1,67 @@
+{
+  "description": "missing root, root that is a file and unreadable root",
+  "fixtures": {
+    "missing": "<ROOT>/repos-root-failure/missing",
+    "notADir": "<ROOT>/repos-root-failure/not-a-dir",
+    "unreadable": "<ROOT>/repos-root-failure/unreadable"
+  },
+  "observations": [
+    {
+      "call": "listRepos(<missing dir>)",
+      "id": "listRepos:missing",
+      "result": {
+        "error": {
+          "code": "ENOENT",
+          "message": "ENOENT: no such file or directory, scandir '<ROOT>/repos-root-failure/missing'",
+          "name": "Error"
+        }
+      }
+    },
+    {
+      "call": "listRepos(<file>)",
+      "id": "listRepos:file",
+      "result": {
+        "error": {
+          "code": "ENOTDIR",
+          "message": "ENOTDIR: not a directory, scandir '<ROOT>/repos-root-failure/not-a-dir'",
+          "name": "Error"
+        }
+      }
+    },
+    {
+      "call": "startServer({root: <file>})",
+      "id": "startServer:file",
+      "result": {
+        "error": {
+          "code": null,
+          "message": "not a directory: <ROOT>/repos-root-failure/not-a-dir",
+          "name": "Error"
+        }
+      }
+    },
+    {
+      "call": "listRepos(<dir mode 000>)",
+      "id": "listRepos:unreadable",
+      "result": {
+        "error": {
+          "code": "EACCES",
+          "message": "EACCES: permission denied, scandir '<ROOT>/repos-root-failure/unreadable'",
+          "name": "Error"
+        }
+      }
+    },
+    {
+      "call": "startServer({root: <missing>})",
+      "id": "startServer:missing-root",
+      "result": {
+        "error": {
+          "code": "ENOENT",
+          "message": "ENOENT: no such file or directory, stat '<ROOT>/repos-root-failure/missing'",
+          "name": "Error"
+        }
+      }
+    }
+  ],
+  "scenario": "repos-root-failure",
+  "schemaVersion": 1
+}

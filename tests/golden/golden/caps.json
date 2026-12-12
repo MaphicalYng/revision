@@ -1,0 +1,365 @@
+{
+  "description": "DIFF_CHAR_CAP and CONTENT_CHAR_CAP boundaries, including the known commit-diff maxBuffer gap",
+  "fixtures": {
+    "caps": {
+      "contentCharCap": 1000000,
+      "diffCharCap": 1500000
+    },
+    "commitOversized": "39005bb4da85a072657d82c9897f6a7923c4cb67",
+    "commitRepo": "commit-root",
+    "commitSeed": "37604d8dc61a63943f301b3d11985c51940f93d2",
+    "note": "commit-side diffs above DIFF_CHAR_CAP are read with maxBuffer DIFF_CHAR_CAP+1024, so the Node reference silently returns an empty diff instead of tooLarge — this known behaviour is pinned here on purpose (design §3.4).",
+    "sizes": {
+      "big-diff.txt": 1600000,
+      "content-big.txt": 1000001,
+      "content-exact.txt": 1000000,
+      "multibyte.txt": {
+        "bytes": 1200000,
+        "chars": 400000
+      }
+    },
+    "workRepo": "work-root",
+    "workSeed": "7fd6a894c5654b236537b3db5eba43d334275d86"
+  },
+  "observations": [
+    {
+      "call": "GET /api/repo/work-root/work",
+      "id": "caps:work",
+      "result": {
+        "body": {
+          "files": [
+            {
+              "additions": 1,
+              "binary": false,
+              "code": " M",
+              "deletions": 1,
+              "oldPath": null,
+              "path": "big-diff.txt",
+              "staged": false,
+              "unstaged": true,
+              "untracked": false
+            },
+            {
+              "additions": 1,
+              "binary": false,
+              "code": " M",
+              "deletions": 1,
+              "oldPath": null,
+              "path": "content-big.txt",
+              "staged": false,
+              "unstaged": true,
+              "untracked": false
+            },
+            {
+              "additions": 1,
+              "binary": false,
+              "code": " M",
+              "deletions": 1,
+              "oldPath": null,
+              "path": "content-exact.txt",
+              "staged": false,
+              "unstaged": true,
+              "untracked": false
+            },
+            {
+              "additions": null,
+              "binary": true,
+              "code": " M",
+              "deletions": null,
+              "oldPath": null,
+              "path": "invalid.bin",
+              "staged": false,
+              "unstaged": true,
+              "untracked": false
+            },
+            {
+              "additions": 1,
+              "binary": false,
+              "code": " M",
+              "deletions": 1,
+              "oldPath": null,
+              "path": "multibyte.txt",
+              "staged": false,
+              "unstaged": true,
+              "untracked": false
+            }
+          ],
+          "hasHead": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/work-root/work/diff?file=big-diff.txt",
+      "id": "caps:work-diff:big-diff.txt",
+      "result": {
+        "body": {
+          "binary": false,
+          "bytes": 1600157,
+          "counts": null,
+          "file": "big-diff.txt",
+          "hunkCount": 0,
+          "tooLarge": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/work-root/work/file?file=big-diff.txt",
+      "id": "caps:work-file:big-diff.txt",
+      "result": {
+        "body": {
+          "file": "big-diff.txt",
+          "oldLength": 5,
+          "tooLarge": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/work-root/work/diff?file=multibyte.txt",
+      "id": "caps:work-diff:multibyte.txt",
+      "result": {
+        "body": {
+          "binary": false,
+          "bytes": 400161,
+          "counts": {
+            "additions": 1,
+            "deletions": 1
+          },
+          "file": "multibyte.txt",
+          "hunkCount": 1,
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/work-root/work/file?file=multibyte.txt",
+      "id": "caps:work-file:multibyte.txt",
+      "result": {
+        "body": {
+          "file": "multibyte.txt",
+          "oldLength": 5,
+          "tooLarge": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/work-root/work/diff?file=content-big.txt",
+      "id": "caps:work-diff:content-big.txt",
+      "result": {
+        "body": {
+          "binary": false,
+          "bytes": 1000170,
+          "counts": {
+            "additions": 1,
+            "deletions": 1
+          },
+          "file": "content-big.txt",
+          "hunkCount": 1,
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/work-root/work/file?file=content-big.txt",
+      "id": "caps:work-file:content-big.txt",
+      "result": {
+        "body": {
+          "file": "content-big.txt",
+          "oldLength": 5,
+          "tooLarge": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/work-root/work/diff?file=content-exact.txt",
+      "id": "caps:work-diff:content-exact.txt",
+      "result": {
+        "body": {
+          "binary": false,
+          "bytes": 1000177,
+          "counts": {
+            "additions": 1,
+            "deletions": 1
+          },
+          "file": "content-exact.txt",
+          "hunkCount": 1,
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/work-root/work/file?file=content-exact.txt",
+      "id": "caps:work-file:content-exact.txt",
+      "result": {
+        "body": {
+          "file": "content-exact.txt",
+          "oldLength": 5,
+          "replacementChars": 0,
+          "textLength": 1000000,
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/work-root/work/diff?file=invalid.bin",
+      "id": "caps:work-diff:invalid.bin",
+      "result": {
+        "body": {
+          "binary": true,
+          "bytes": 0,
+          "counts": null,
+          "file": "invalid.bin",
+          "hunkCount": 0,
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/work-root/work/file?file=invalid.bin",
+      "id": "caps:work-file:invalid.bin",
+      "result": {
+        "body": {
+          "file": "invalid.bin",
+          "oldLength": 5,
+          "replacementChars": 2,
+          "textLength": 4,
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/commit-root/commit/39005bb4da85a072657d82c9897f6a7923c4cb67/diff?file=big-diff.txt",
+      "id": "caps:commit-diff:big-diff.txt",
+      "result": {
+        "body": {
+          "binary": false,
+          "bytes": 0,
+          "counts": {
+            "additions": 0,
+            "deletions": 0
+          },
+          "file": "big-diff.txt",
+          "hunkCount": 0,
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/commit-root/commit/39005bb4da85a072657d82c9897f6a7923c4cb67/file?file=big-diff.txt",
+      "id": "caps:commit-file:big-diff.txt",
+      "result": {
+        "body": {
+          "file": "big-diff.txt",
+          "oldLength": 5,
+          "tooLarge": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/commit-root/commit/39005bb4da85a072657d82c9897f6a7923c4cb67/diff?file=multibyte.txt",
+      "id": "caps:commit-diff:multibyte.txt",
+      "result": {
+        "body": {
+          "binary": false,
+          "bytes": 400161,
+          "counts": {
+            "additions": 1,
+            "deletions": 1
+          },
+          "file": "multibyte.txt",
+          "hunkCount": 1,
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/commit-root/commit/39005bb4da85a072657d82c9897f6a7923c4cb67/file?file=multibyte.txt",
+      "id": "caps:commit-file:multibyte.txt",
+      "result": {
+        "body": {
+          "file": "multibyte.txt",
+          "oldLength": 5,
+          "tooLarge": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/commit-root/commit/39005bb4da85a072657d82c9897f6a7923c4cb67/diff?file=content-big.txt",
+      "id": "caps:commit-diff:content-big.txt",
+      "result": {
+        "body": {
+          "binary": false,
+          "bytes": 1000170,
+          "counts": {
+            "additions": 1,
+            "deletions": 1
+          },
+          "file": "content-big.txt",
+          "hunkCount": 1,
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/commit-root/commit/39005bb4da85a072657d82c9897f6a7923c4cb67/file?file=content-big.txt",
+      "id": "caps:commit-file:content-big.txt",
+      "result": {
+        "body": {
+          "file": "content-big.txt",
+          "oldLength": 5,
+          "tooLarge": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/commit-root/commit/39005bb4da85a072657d82c9897f6a7923c4cb67/diff?file=content-exact.txt",
+      "id": "caps:commit-diff:content-exact.txt",
+      "result": {
+        "body": {
+          "binary": false,
+          "bytes": 1000177,
+          "counts": {
+            "additions": 1,
+            "deletions": 1
+          },
+          "file": "content-exact.txt",
+          "hunkCount": 1,
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/commit-root/commit/39005bb4da85a072657d82c9897f6a7923c4cb67/file?file=content-exact.txt",
+      "id": "caps:commit-file:content-exact.txt",
+      "result": {
+        "body": {
+          "file": "content-exact.txt",
+          "oldLength": 5,
+          "replacementChars": 0,
+          "textLength": 1000000,
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    }
+  ],
+  "scenario": "caps",
+  "schemaVersion": 1
+}

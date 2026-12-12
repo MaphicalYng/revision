@@ -5,3 +5,6 @@ release/
 .DS_Store
 src/build-info.ts
 .pi/
+target/
+npm/*/bin/
+*.tgz

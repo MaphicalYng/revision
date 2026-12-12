@@ -1,0 +1,345 @@
+{
+  "description": "root/unborn/detached/duplicate-id discovery over .git dirs, worktrees and submodules",
+  "fixtures": {
+    "duplicateId": {
+      "child": "fixture-root-2",
+      "root": "fixture-root"
+    },
+    "layout": [
+      "fixture-root/            (root, repo, .git dir)",
+      "fixture-root/root.txt",
+      "fixture-root/alpha/       (repo, .git dir, has commit)",
+      "fixture-root/beta/        (repo, unborn HEAD)",
+      "fixture-root/linked/      (worktree, .git file, branch linked-branch)",
+      "fixture-root/sub/         (submodule, .git file)",
+      "fixture-root/fixture-root/  (repo whose basename equals the root basename)",
+      "fixture-root/notes/       (plain directory)"
+    ]
+  },
+  "observations": [
+    {
+      "call": "GET /api/repos",
+      "id": "repos",
+      "result": {
+        "body": {
+          "repos": [
+            {
+              "branch": "main",
+              "id": "fixture-root",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:17:20Z",
+                "sha": "e161d6e49b4e6abf6d528847674b4b90dc126e1e",
+                "subject": "Add submodule"
+              },
+              "name": "fixture-root",
+              "path": "<ROOT>/repos-shape/fixture-root"
+            },
+            {
+              "branch": "main",
+              "id": "alpha",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:15:20Z",
+                "sha": "a7e30c7dc02d5978435180b6160681f8866959d7",
+                "subject": "Alpha initial"
+              },
+              "name": "alpha",
+              "path": "<ROOT>/repos-shape/fixture-root/alpha"
+            },
+            {
+              "branch": null,
+              "id": "beta",
+              "lastCommit": null,
+              "name": "beta",
+              "path": "<ROOT>/repos-shape/fixture-root/beta"
+            },
+            {
+              "branch": "main",
+              "id": "fixture-root-2",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:18:20Z",
+                "sha": "c828cd81513754dd3eecc3051fcdd8a9519c990b",
+                "subject": "Duplicate id"
+              },
+              "name": "fixture-root",
+              "path": "<ROOT>/repos-shape/fixture-root/fixture-root"
+            },
+            {
+              "branch": "linked-branch",
+              "id": "linked",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:15:20Z",
+                "sha": "a7e30c7dc02d5978435180b6160681f8866959d7",
+                "subject": "Alpha initial"
+              },
+              "name": "linked",
+              "path": "<ROOT>/repos-shape/fixture-root/linked"
+            },
+            {
+              "branch": "main",
+              "id": "sub",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:16:20Z",
+                "sha": "69dbcab4b2299905a3e41608a75f27e960add504",
+                "subject": "Submodule source"
+              },
+              "name": "sub",
+              "path": "<ROOT>/repos-shape/fixture-root/sub"
+            }
+          ]
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/branches",
+      "id": "fixture-root:branches",
+      "result": {
+        "body": {
+          "branches": [
+            {
+              "current": true,
+              "name": "main",
+              "remote": false
+            }
+          ]
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/log",
+      "id": "fixture-root:log",
+      "result": {
+        "body": {
+          "commits": [
+            {
+              "author": "Golden Author",
+              "date": "2023-11-14T22:17:20Z",
+              "email": "author@example.com",
+              "parents": 1,
+              "sha": "e161d6e49b4e6abf6d528847674b4b90dc126e1e",
+              "shortSha": "e161d6e",
+              "subject": "Add submodule"
+            },
+            {
+              "author": "Golden Author",
+              "date": "2023-11-14T22:14:20Z",
+              "email": "author@example.com",
+              "parents": 0,
+              "sha": "df4bcbdf58e4e553d0f3624479d0f81f39da5b4f",
+              "shortSha": "df4bcbd",
+              "subject": "Root repo initial"
+            }
+          ],
+          "hasMore": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/alpha/branches",
+      "id": "alpha:branches",
+      "result": {
+        "body": {
+          "branches": [
+            {
+              "current": false,
+              "name": "linked-branch",
+              "remote": false
+            },
+            {
+              "current": true,
+              "name": "main",
+              "remote": false
+            }
+          ]
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/alpha/log",
+      "id": "alpha:log",
+      "result": {
+        "body": {
+          "commits": [
+            {
+              "author": "Golden Author",
+              "date": "2023-11-14T22:15:20Z",
+              "email": "author@example.com",
+              "parents": 0,
+              "sha": "a7e30c7dc02d5978435180b6160681f8866959d7",
+              "shortSha": "a7e30c7",
+              "subject": "Alpha initial"
+            }
+          ],
+          "hasMore": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/beta/branches",
+      "id": "beta:branches",
+      "result": {
+        "body": {
+          "branches": []
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/beta/log",
+      "id": "beta:log",
+      "result": {
+        "body": {
+          "error": "git: fatal: ambiguous argument 'HEAD': unknown revision or path not in the working tree."
+        },
+        "status": 502
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root-2/branches",
+      "id": "fixture-root-2:branches",
+      "result": {
+        "body": {
+          "branches": [
+            {
+              "current": true,
+              "name": "main",
+              "remote": false
+            }
+          ]
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root-2/log",
+      "id": "fixture-root-2:log",
+      "result": {
+        "body": {
+          "commits": [
+            {
+              "author": "Golden Author",
+              "date": "2023-11-14T22:18:20Z",
+              "email": "author@example.com",
+              "parents": 0,
+              "sha": "c828cd81513754dd3eecc3051fcdd8a9519c990b",
+              "shortSha": "c828cd8",
+              "subject": "Duplicate id"
+            }
+          ],
+          "hasMore": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/linked/branches",
+      "id": "linked:branches",
+      "result": {
+        "body": {
+          "branches": [
+            {
+              "current": true,
+              "name": "linked-branch",
+              "remote": false
+            },
+            {
+              "current": false,
+              "name": "main",
+              "remote": false
+            }
+          ]
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/linked/log",
+      "id": "linked:log",
+      "result": {
+        "body": {
+          "commits": [
+            {
+              "author": "Golden Author",
+              "date": "2023-11-14T22:15:20Z",
+              "email": "author@example.com",
+              "parents": 0,
+              "sha": "a7e30c7dc02d5978435180b6160681f8866959d7",
+              "shortSha": "a7e30c7",
+              "subject": "Alpha initial"
+            }
+          ],
+          "hasMore": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/sub/branches",
+      "id": "sub:branches",
+      "result": {
+        "body": {
+          "branches": [
+            {
+              "current": true,
+              "name": "main",
+              "remote": false
+            },
+            {
+              "current": false,
+              "name": "origin",
+              "remote": true
+            },
+            {
+              "current": false,
+              "name": "origin/main",
+              "remote": true
+            }
+          ]
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/sub/log",
+      "id": "sub:log",
+      "result": {
+        "body": {
+          "commits": [
+            {
+              "author": "Golden Author",
+              "date": "2023-11-14T22:16:20Z",
+              "email": "author@example.com",
+              "parents": 0,
+              "sha": "69dbcab4b2299905a3e41608a75f27e960add504",
+              "shortSha": "69dbcab",
+              "subject": "Submodule source"
+            }
+          ],
+          "hasMore": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/does-not-exist/log",
+      "id": "repos:unknown",
+      "result": {
+        "body": {
+          "error": "unknown repo: does-not-exist"
+        },
+        "status": 404
+      }
+    }
+  ],
+  "scenario": "repos-shape",
+  "schemaVersion": 1
+}

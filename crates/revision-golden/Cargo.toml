@@ -1,0 +1,18 @@
+[package]
+name = "revision-golden"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "Observation harness that lets the Node golden fixtures drive revision-core and revision-api"
+
+[[bin]]
+name = "revision-golden"
+path = "src/main.rs"
+
+[dependencies]
+revision-core = { path = "../revision-core" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }

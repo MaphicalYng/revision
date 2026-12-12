@@ -1,0 +1,354 @@
+{
+  "description": "unborn HEAD: status, diffs without a base revision and the first commit",
+  "fixtures": {
+    "layout": "repository with an unborn HEAD: staged.txt staged (A), loose.txt and nested/one.txt untracked"
+  },
+  "observations": [
+    {
+      "call": "GET /api/repos",
+      "id": "unborn:repos",
+      "result": {
+        "body": {
+          "repos": [
+            {
+              "branch": null,
+              "id": "fixture-root",
+              "lastCommit": null,
+              "name": "fixture-root",
+              "path": "<ROOT>/unborn/fixture-root"
+            }
+          ]
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/branches",
+      "id": "unborn:branches",
+      "result": {
+        "body": {
+          "branches": []
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/log",
+      "id": "unborn:log",
+      "result": {
+        "body": {
+          "error": "git: fatal: ambiguous argument 'HEAD': unknown revision or path not in the working tree."
+        },
+        "status": 502
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work",
+      "id": "unborn:work",
+      "result": {
+        "body": {
+          "files": [
+            {
+              "additions": 1,
+              "binary": false,
+              "code": "A ",
+              "deletions": 0,
+              "oldPath": null,
+              "path": "staged.txt",
+              "staged": true,
+              "unstaged": false,
+              "untracked": false
+            },
+            {
+              "additions": null,
+              "binary": false,
+              "code": "??",
+              "deletions": null,
+              "oldPath": null,
+              "path": "loose.txt",
+              "staged": false,
+              "unstaged": false,
+              "untracked": true
+            },
+            {
+              "additions": null,
+              "binary": false,
+              "code": "??",
+              "deletions": null,
+              "oldPath": null,
+              "path": "nested/one.txt",
+              "staged": false,
+              "unstaged": false,
+              "untracked": true
+            }
+          ],
+          "hasHead": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/diff?file=staged.txt",
+      "id": "unborn:diff-staged",
+      "result": {
+        "body": {
+          "binary": false,
+          "bytes": 142,
+          "counts": {
+            "additions": 1,
+            "deletions": 0
+          },
+          "file": "staged.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "staged content",
+                  "type": "add"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 0,
+              "oldStart": 0,
+              "rows": [
+                {
+                  "newNo": 1,
+                  "newText": "staged content",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                }
+              ]
+            }
+          ],
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/diff?file=loose.txt",
+      "id": "unborn:diff-untracked",
+      "result": {
+        "body": {
+          "binary": false,
+          "bytes": 142,
+          "counts": {
+            "additions": 1,
+            "deletions": 0
+          },
+          "file": "loose.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "untracked content",
+                  "type": "add"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 0,
+              "oldStart": 0,
+              "rows": [
+                {
+                  "newNo": 1,
+                  "newText": "untracked content",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                }
+              ]
+            }
+          ],
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/diff?file=nested%2Fone.txt",
+      "id": "unborn:diff-untracked-nested",
+      "result": {
+        "body": {
+          "binary": false,
+          "bytes": 156,
+          "counts": {
+            "additions": 1,
+            "deletions": 0
+          },
+          "file": "nested/one.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "nested untracked",
+                  "type": "add"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 0,
+              "oldStart": 0,
+              "rows": [
+                {
+                  "newNo": 1,
+                  "newText": "nested untracked",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                }
+              ]
+            }
+          ],
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/file?file=staged.txt",
+      "id": "unborn:file-staged",
+      "result": {
+        "body": {
+          "file": "staged.txt",
+          "new": "staged content\n",
+          "old": null,
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/file?file=nested%2Fone.txt",
+      "id": "unborn:file-untracked",
+      "result": {
+        "body": {
+          "file": "nested/one.txt",
+          "new": null,
+          "old": null,
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/file?file=absent.txt",
+      "id": "unborn:file-missing",
+      "result": {
+        "body": {
+          "error": "file not among working tree changes: absent.txt"
+        },
+        "status": 404
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "unborn:state-before",
+      "result": {
+        "hasHead": false,
+        "head": null,
+        "refs": [],
+        "staged": [
+          "A",
+          "staged.txt"
+        ],
+        "status": [
+          "A  staged.txt",
+          "?? loose.txt",
+          "?? nested/one.txt"
+        ],
+        "trackedFiles": []
+      }
+    },
+    {
+      "call": "POST /api/repo/fixture-root/work/commit +json",
+      "id": "unborn:commit",
+      "result": {
+        "body": {
+          "ok": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "repoState(repo)",
+      "id": "unborn:state-after",
+      "result": {
+        "hasHead": true,
+        "head": "4e4175d35134a45bbb00398c72e0a3d2cc7b9464",
+        "refs": [
+          "refs/heads/main 4e4175d35134a45bbb00398c72e0a3d2cc7b9464"
+        ],
+        "staged": [],
+        "status": [
+          "?? loose.txt",
+          "?? nested/one.txt"
+        ],
+        "trackedFiles": [
+          "staged.txt"
+        ]
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work",
+      "id": "unborn:work-after",
+      "result": {
+        "body": {
+          "files": [
+            {
+              "additions": null,
+              "binary": false,
+              "code": "??",
+              "deletions": null,
+              "oldPath": null,
+              "path": "loose.txt",
+              "staged": false,
+              "unstaged": false,
+              "untracked": true
+            },
+            {
+              "additions": null,
+              "binary": false,
+              "code": "??",
+              "deletions": null,
+              "oldPath": null,
+              "path": "nested/one.txt",
+              "staged": false,
+              "unstaged": false,
+              "untracked": true
+            }
+          ],
+          "hasHead": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repos",
+      "id": "unborn:repos-after",
+      "result": {
+        "body": {
+          "repos": [
+            {
+              "branch": "main",
+              "id": "fixture-root",
+              "lastCommit": {
+                "author": "Golden Author",
+                "date": "2023-11-14T22:13:20Z",
+                "sha": "4e4175d35134a45bbb00398c72e0a3d2cc7b9464",
+                "subject": "Initial commit"
+              },
+              "name": "fixture-root",
+              "path": "<ROOT>/unborn/fixture-root"
+            }
+          ]
+        },
+        "status": 200
+      }
+    }
+  ],
+  "scenario": "unborn",
+  "schemaVersion": 1
+}

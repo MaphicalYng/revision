@@ -1,0 +1,781 @@
+{
+  "description": "100% rename, chmod-only, binary, no-newline and deletion shapes on both commit and work diffs",
+  "fixtures": {
+    "firstCommit": "79527b46debf0ea2643331ce624c8ebd98fa6349",
+    "layout": "commit 1 seeds rename/mode/binary/no-newline/delete/empty; commit 2 renames 100%, chmod +x, binary edit, no-newline edit, delete; working tree adds a modified rename target, chmod back, untracked binary and a staged no-newline edit",
+    "secondCommit": "b384c5b91e67ddb6487085f126f8ecf5055f7d83"
+  },
+  "observations": [
+    {
+      "call": "GET /api/repo/fixture-root/commit/b384c5b91e67ddb6487085f126f8ecf5055f7d83",
+      "id": "kinds:commit-2",
+      "result": {
+        "body": {
+          "additions": 1,
+          "author": "Golden Author",
+          "body": "",
+          "date": "2023-11-14T22:35:20Z",
+          "deletions": 2,
+          "diffBase": "79527b46debf0ea2643331ce624c8ebd98fa6349",
+          "email": "author@example.com",
+          "files": [
+            {
+              "additions": null,
+              "binary": true,
+              "deletions": null,
+              "oldPath": null,
+              "path": "binary.bin",
+              "status": "modified"
+            },
+            {
+              "additions": 0,
+              "binary": false,
+              "deletions": 1,
+              "oldPath": null,
+              "path": "delete-me.txt",
+              "status": "deleted"
+            },
+            {
+              "additions": 0,
+              "binary": false,
+              "deletions": 0,
+              "oldPath": null,
+              "path": "mode.txt",
+              "status": "modified"
+            },
+            {
+              "additions": 1,
+              "binary": false,
+              "deletions": 1,
+              "oldPath": null,
+              "path": "nonl.txt",
+              "status": "modified"
+            },
+            {
+              "additions": 0,
+              "binary": false,
+              "deletions": 0,
+              "oldPath": "rename-me.txt",
+              "path": "renamed.txt",
+              "status": "renamed"
+            }
+          ],
+          "filesChanged": 5,
+          "isMerge": false,
+          "parents": [
+            "79527b46debf0ea2643331ce624c8ebd98fa6349"
+          ],
+          "sha": "b384c5b91e67ddb6487085f126f8ecf5055f7d83",
+          "shortSha": "b384c5b",
+          "subject": "Rename, chmod, binary, no-newline"
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/79527b46debf0ea2643331ce624c8ebd98fa6349/diff?file=empty.txt",
+      "id": "kinds:commit-1-diff:empty.txt",
+      "result": {
+        "body": {
+          "base": null,
+          "binary": false,
+          "bytes": 79,
+          "counts": {
+            "additions": 0,
+            "deletions": 0
+          },
+          "file": "empty.txt",
+          "hunks": [],
+          "sha": "79527b46debf0ea2643331ce624c8ebd98fa6349",
+          "status": "added",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/79527b46debf0ea2643331ce624c8ebd98fa6349/file?file=empty.txt",
+      "id": "kinds:commit-1-file:empty.txt",
+      "result": {
+        "body": {
+          "file": "empty.txt",
+          "new": "",
+          "old": null,
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/b384c5b91e67ddb6487085f126f8ecf5055f7d83/diff?file=renamed.txt",
+      "id": "kinds:commit-diff:renamed.txt",
+      "result": {
+        "body": {
+          "base": "79527b46debf0ea2643331ce624c8ebd98fa6349",
+          "binary": false,
+          "bytes": 213,
+          "counts": {
+            "additions": 10,
+            "deletions": 0
+          },
+          "file": "renamed.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "line 1",
+                  "type": "add"
+                },
+                {
+                  "text": "line 2",
+                  "type": "add"
+                },
+                {
+                  "text": "line 3",
+                  "type": "add"
+                },
+                {
+                  "text": "line 4",
+                  "type": "add"
+                },
+                {
+                  "text": "line 5",
+                  "type": "add"
+                },
+                {
+                  "text": "line 6",
+                  "type": "add"
+                },
+                {
+                  "text": "line 7",
+                  "type": "add"
+                },
+                {
+                  "text": "line 8",
+                  "type": "add"
+                },
+                {
+                  "text": "line 9",
+                  "type": "add"
+                },
+                {
+                  "text": "line 10",
+                  "type": "add"
+                }
+              ],
+              "newCount": 10,
+              "newStart": 1,
+              "oldCount": 0,
+              "oldStart": 0,
+              "rows": [
+                {
+                  "newNo": 1,
+                  "newText": "line 1",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                },
+                {
+                  "newNo": 2,
+                  "newText": "line 2",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                },
+                {
+                  "newNo": 3,
+                  "newText": "line 3",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                },
+                {
+                  "newNo": 4,
+                  "newText": "line 4",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                },
+                {
+                  "newNo": 5,
+                  "newText": "line 5",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                },
+                {
+                  "newNo": 6,
+                  "newText": "line 6",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                },
+                {
+                  "newNo": 7,
+                  "newText": "line 7",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                },
+                {
+                  "newNo": 8,
+                  "newText": "line 8",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                },
+                {
+                  "newNo": 9,
+                  "newText": "line 9",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                },
+                {
+                  "newNo": 10,
+                  "newText": "line 10",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                }
+              ]
+            }
+          ],
+          "sha": "b384c5b91e67ddb6487085f126f8ecf5055f7d83",
+          "status": "renamed",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/b384c5b91e67ddb6487085f126f8ecf5055f7d83/file?file=renamed.txt",
+      "id": "kinds:commit-file:renamed.txt",
+      "result": {
+        "body": {
+          "file": "renamed.txt",
+          "new": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\n",
+          "old": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\n",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/b384c5b91e67ddb6487085f126f8ecf5055f7d83/diff?file=mode.txt",
+      "id": "kinds:commit-diff:mode.txt",
+      "result": {
+        "body": {
+          "base": "79527b46debf0ea2643331ce624c8ebd98fa6349",
+          "binary": false,
+          "bytes": 65,
+          "counts": {
+            "additions": 0,
+            "deletions": 0
+          },
+          "file": "mode.txt",
+          "hunks": [],
+          "sha": "b384c5b91e67ddb6487085f126f8ecf5055f7d83",
+          "status": "modified",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/b384c5b91e67ddb6487085f126f8ecf5055f7d83/file?file=mode.txt",
+      "id": "kinds:commit-file:mode.txt",
+      "result": {
+        "body": {
+          "file": "mode.txt",
+          "new": "mode target\n",
+          "old": "mode target\n",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/b384c5b91e67ddb6487085f126f8ecf5055f7d83/diff?file=binary.bin",
+      "id": "kinds:commit-diff:binary.bin",
+      "result": {
+        "body": {
+          "base": "79527b46debf0ea2643331ce624c8ebd98fa6349",
+          "binary": true,
+          "bytes": 117,
+          "counts": {
+            "additions": 0,
+            "deletions": 0
+          },
+          "file": "binary.bin",
+          "hunks": [],
+          "sha": "b384c5b91e67ddb6487085f126f8ecf5055f7d83",
+          "status": "modified",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/b384c5b91e67ddb6487085f126f8ecf5055f7d83/file?file=binary.bin",
+      "id": "kinds:commit-file:binary.bin",
+      "result": {
+        "body": {
+          "file": "binary.bin",
+          "new": "\u0000�\u0010\u0000",
+          "old": "\u0000\u0001\u0002\u0003�\u0000",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/b384c5b91e67ddb6487085f126f8ecf5055f7d83/diff?file=nonl.txt",
+      "id": "kinds:commit-diff:nonl.txt",
+      "result": {
+        "body": {
+          "base": "79527b46debf0ea2643331ce624c8ebd98fa6349",
+          "binary": false,
+          "bytes": 239,
+          "counts": {
+            "additions": 1,
+            "deletions": 1
+          },
+          "file": "nonl.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "first line",
+                  "type": "ctx"
+                },
+                {
+                  "text": "last line without newline\n\\ No newline at end of file",
+                  "type": "del"
+                },
+                {
+                  "text": "changed last line without newline\n\\ No newline at end of file",
+                  "type": "add"
+                }
+              ],
+              "newCount": 2,
+              "newStart": 1,
+              "oldCount": 2,
+              "oldStart": 1,
+              "rows": [
+                {
+                  "newNo": 1,
+                  "newText": "first line",
+                  "oldNo": 1,
+                  "oldText": "first line",
+                  "paired": false
+                },
+                {
+                  "newNo": 2,
+                  "newText": "changed last line without newline\n\\ No newline at end of file",
+                  "oldNo": 2,
+                  "oldText": "last line without newline\n\\ No newline at end of file",
+                  "paired": true
+                }
+              ]
+            }
+          ],
+          "sha": "b384c5b91e67ddb6487085f126f8ecf5055f7d83",
+          "status": "modified",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/b384c5b91e67ddb6487085f126f8ecf5055f7d83/file?file=nonl.txt",
+      "id": "kinds:commit-file:nonl.txt",
+      "result": {
+        "body": {
+          "file": "nonl.txt",
+          "new": "first line\nchanged last line without newline",
+          "old": "first line\nlast line without newline",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/b384c5b91e67ddb6487085f126f8ecf5055f7d83/diff?file=delete-me.txt",
+      "id": "kinds:commit-diff:delete-me.txt",
+      "result": {
+        "body": {
+          "base": "79527b46debf0ea2643331ce624c8ebd98fa6349",
+          "binary": false,
+          "bytes": 153,
+          "counts": {
+            "additions": 0,
+            "deletions": 1
+          },
+          "file": "delete-me.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "removed soon",
+                  "type": "del"
+                }
+              ],
+              "newCount": 0,
+              "newStart": 0,
+              "oldCount": 1,
+              "oldStart": 1,
+              "rows": [
+                {
+                  "newNo": null,
+                  "newText": null,
+                  "oldNo": 1,
+                  "oldText": "removed soon",
+                  "paired": false
+                }
+              ]
+            }
+          ],
+          "sha": "b384c5b91e67ddb6487085f126f8ecf5055f7d83",
+          "status": "deleted",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/b384c5b91e67ddb6487085f126f8ecf5055f7d83/file?file=delete-me.txt",
+      "id": "kinds:commit-file:delete-me.txt",
+      "result": {
+        "body": {
+          "file": "delete-me.txt",
+          "new": null,
+          "old": "removed soon\n",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/b384c5b91e67ddb6487085f126f8ecf5055f7d83/diff?file=empty.txt",
+      "id": "kinds:commit-diff:empty.txt",
+      "result": {
+        "body": {
+          "error": "file not in commit: empty.txt"
+        },
+        "status": 404
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/commit/b384c5b91e67ddb6487085f126f8ecf5055f7d83/file?file=empty.txt",
+      "id": "kinds:commit-file:empty.txt",
+      "result": {
+        "body": {
+          "error": "file not in commit: empty.txt"
+        },
+        "status": 404
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work",
+      "id": "kinds:work",
+      "result": {
+        "body": {
+          "files": [
+            {
+              "additions": null,
+              "binary": true,
+              "code": " M",
+              "deletions": null,
+              "oldPath": null,
+              "path": "binary.bin",
+              "staged": false,
+              "unstaged": true,
+              "untracked": false
+            },
+            {
+              "additions": 0,
+              "binary": false,
+              "code": "D ",
+              "deletions": 0,
+              "oldPath": null,
+              "path": "empty.txt",
+              "staged": true,
+              "unstaged": false,
+              "untracked": false
+            },
+            {
+              "additions": 0,
+              "binary": false,
+              "code": " M",
+              "deletions": 0,
+              "oldPath": null,
+              "path": "mode.txt",
+              "staged": false,
+              "unstaged": true,
+              "untracked": false
+            },
+            {
+              "additions": 1,
+              "binary": false,
+              "code": " M",
+              "deletions": 1,
+              "oldPath": null,
+              "path": "nonl.txt",
+              "staged": false,
+              "unstaged": true,
+              "untracked": false
+            },
+            {
+              "additions": 1,
+              "binary": false,
+              "code": " M",
+              "deletions": 0,
+              "oldPath": null,
+              "path": "renamed.txt",
+              "staged": false,
+              "unstaged": true,
+              "untracked": false
+            },
+            {
+              "additions": 0,
+              "binary": false,
+              "code": "??",
+              "deletions": 0,
+              "oldPath": null,
+              "path": "empty.txt",
+              "staged": false,
+              "unstaged": false,
+              "untracked": true
+            },
+            {
+              "additions": null,
+              "binary": false,
+              "code": "??",
+              "deletions": null,
+              "oldPath": null,
+              "path": "new.bin",
+              "staged": false,
+              "unstaged": false,
+              "untracked": true
+            }
+          ],
+          "hasHead": true
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/diff?file=renamed.txt",
+      "id": "kinds:work-diff:renamed.txt",
+      "result": {
+        "body": {
+          "binary": false,
+          "bytes": 165,
+          "counts": {
+            "additions": 1,
+            "deletions": 0
+          },
+          "file": "renamed.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "line 8",
+                  "type": "ctx"
+                },
+                {
+                  "text": "line 9",
+                  "type": "ctx"
+                },
+                {
+                  "text": "line 10",
+                  "type": "ctx"
+                },
+                {
+                  "text": "extra line",
+                  "type": "add"
+                }
+              ],
+              "newCount": 4,
+              "newStart": 8,
+              "oldCount": 3,
+              "oldStart": 8,
+              "rows": [
+                {
+                  "newNo": 8,
+                  "newText": "line 8",
+                  "oldNo": 8,
+                  "oldText": "line 8",
+                  "paired": false
+                },
+                {
+                  "newNo": 9,
+                  "newText": "line 9",
+                  "oldNo": 9,
+                  "oldText": "line 9",
+                  "paired": false
+                },
+                {
+                  "newNo": 10,
+                  "newText": "line 10",
+                  "oldNo": 10,
+                  "oldText": "line 10",
+                  "paired": false
+                },
+                {
+                  "newNo": 11,
+                  "newText": "extra line",
+                  "oldNo": null,
+                  "oldText": null,
+                  "paired": false
+                }
+              ]
+            }
+          ],
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/diff?file=mode.txt",
+      "id": "kinds:work-diff:mode.txt",
+      "result": {
+        "body": {
+          "binary": false,
+          "bytes": 65,
+          "counts": {
+            "additions": 0,
+            "deletions": 0
+          },
+          "file": "mode.txt",
+          "hunks": [],
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/diff?file=binary.bin",
+      "id": "kinds:work-diff:binary.bin",
+      "result": {
+        "body": {
+          "binary": true,
+          "bytes": 0,
+          "counts": null,
+          "file": "binary.bin",
+          "hunks": [],
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/diff?file=new.bin",
+      "id": "kinds:work-diff:new.bin",
+      "result": {
+        "body": {
+          "binary": true,
+          "bytes": 119,
+          "counts": {
+            "additions": 0,
+            "deletions": 0
+          },
+          "file": "new.bin",
+          "hunks": [],
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/diff?file=nonl.txt",
+      "id": "kinds:work-diff:nonl.txt",
+      "result": {
+        "body": {
+          "binary": false,
+          "bytes": 248,
+          "counts": {
+            "additions": 1,
+            "deletions": 1
+          },
+          "file": "nonl.txt",
+          "hunks": [
+            {
+              "lines": [
+                {
+                  "text": "first line",
+                  "type": "ctx"
+                },
+                {
+                  "text": "changed last line without newline\n\\ No newline at end of file",
+                  "type": "del"
+                },
+                {
+                  "text": "changed last line without newline!\n\\ No newline at end of file",
+                  "type": "add"
+                }
+              ],
+              "newCount": 2,
+              "newStart": 1,
+              "oldCount": 2,
+              "oldStart": 1,
+              "rows": [
+                {
+                  "newNo": 1,
+                  "newText": "first line",
+                  "oldNo": 1,
+                  "oldText": "first line",
+                  "paired": false
+                },
+                {
+                  "newNo": 2,
+                  "newText": "changed last line without newline!\n\\ No newline at end of file",
+                  "oldNo": 2,
+                  "oldText": "changed last line without newline\n\\ No newline at end of file",
+                  "paired": true
+                }
+              ]
+            }
+          ],
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/diff?file=empty.txt",
+      "id": "kinds:work-diff:empty.txt",
+      "result": {
+        "body": {
+          "binary": false,
+          "bytes": 83,
+          "counts": {
+            "additions": 0,
+            "deletions": 0
+          },
+          "file": "empty.txt",
+          "hunks": [],
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    },
+    {
+      "call": "GET /api/repo/fixture-root/work/file?file=binary.bin",
+      "id": "kinds:work-file-binary",
+      "result": {
+        "body": {
+          "file": "binary.bin",
+          "new": "\u0000�\u0010\u0000",
+          "old": "\u0000�\u0010\u0000",
+          "tooLarge": false
+        },
+        "status": 200
+      }
+    }
+  ],
+  "scenario": "diff-kinds",
+  "schemaVersion": 1
+}

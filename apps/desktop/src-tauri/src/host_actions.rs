@@ -5,14 +5,19 @@
 //! link: the URL is a constant compiled into core, and the action is only
 //! reachable after the session token check plus `desktop_actions = true`.
 
+#[cfg(target_os = "macos")]
 use std::path::Path;
+#[cfg(target_os = "macos")]
 use std::time::Duration;
 
 use async_trait::async_trait;
 use revision_api::dispatch::HostActions;
-use revision_core::{CoreError, LOCAL_NETWORK_SETTINGS_URL};
+use revision_core::CoreError;
+#[cfg(target_os = "macos")]
+use revision_core::LOCAL_NETWORK_SETTINGS_URL;
 
 /// Upper bound on the platform `open` helper; it normally exits immediately.
+#[cfg(target_os = "macos")]
 const OPEN_BUDGET: Duration = Duration::from_secs(5);
 
 /// Desktop implementation of the API host actions.
@@ -53,6 +58,7 @@ impl HostActions for DesktopHostActions {
 mod tests {
     use super::*;
 
+    #[cfg(target_os = "macos")]
     #[test]
     fn the_settings_url_is_the_fixed_privacy_pane() {
         assert_eq!(

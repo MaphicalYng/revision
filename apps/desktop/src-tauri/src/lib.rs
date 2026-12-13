@@ -221,10 +221,8 @@ pub fn run() {
 
     app.run(|app, event| match event {
         RunEvent::ExitRequested { api, .. } => handle_exit_request(app, api),
-        RunEvent::WindowEvent { label, event, .. } => {
-            if label == MAIN_WEBVIEW_LABEL {
-                handle_window_event(app, event);
-            }
+        RunEvent::WindowEvent { label, event, .. } if label == MAIN_WEBVIEW_LABEL => {
+            handle_window_event(app, event);
         }
         #[cfg(target_os = "macos")]
         RunEvent::Reopen {

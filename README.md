@@ -63,7 +63,7 @@ What that means in practice:
 - **Supported hosts:** macOS arm64/x64, Windows x64, and Linux x64 with glibc. **musl/Alpine is not supported in this release**; the launcher detects it and says so instead of failing later with an ELF loader error.
 - **Signals belong to the native process.** The launcher forwards `SIGINT`/`SIGTERM`/`SIGHUP` to it and mirrors its exit status, so stopping the launcher stops the server and frees the port.
 
-> **Not published yet.** The native launcher and the four platform packages are not on npm at the time of writing. Until that release lands, `npm install` may still resolve to the previous Node-based package — treat the actual release/channel as the source of truth. Nothing here claims that the new binaries are installable from npm today.
+> **Introduced in 0.6.0.** The native launcher and four platform packages replace the Node-based backend used by earlier npm releases. Use 0.6.0 or later for the native implementation described here.
 
 ### Homebrew (desktop app)
 
@@ -148,7 +148,7 @@ Native desktop behaviour:
 
 ### Manual macOS DMG installation
 
-The released DMGs are unsigned and not notarized, so macOS may prevent the downloaded app from opening. After opening the DMG and copying `revision.app` to `/Applications`, remove its quarantine attribute:
+The released DMGs are not signed with an Apple Developer ID certificate and are not notarized, so macOS may prevent the downloaded app from opening. After opening the DMG and copying `revision.app` to `/Applications`, remove its quarantine attribute:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/revision.app
@@ -202,7 +202,7 @@ target/<triple>/release/bundle/
   appimage/…                             # Linux target
 ```
 
-Measured size: the macOS arm64 DMG of this build is **4,686,058 bytes** (`.pi/reports/final-build-verification.md`). That number is one host build; artifact sizes differ per target, and no Windows or Linux bundle has been built or verified on this machine.
+Measured size: the macOS arm64 DMG of this build is **4,686,058 bytes**. That number is one host build; artifact sizes differ per target, and no Windows or Linux bundle has been built or verified on this machine.
 
 **Signing.** Without a configured identity (`APPLE_SIGNING_IDENTITY`, or `bundle.macOS.signingIdentity`) the macOS bundle carries only the linker's ad-hoc signature (`-`). Ad-hoc seals the bundle for local verification, but it is **not** a Developer ID signature and **not** notarization. Public distribution still requires an Apple Developer ID certificate, notarization, and a CI release job; Windows distribution requires code signing. No signing credentials live in this repository.
 
@@ -213,7 +213,7 @@ npm run dev:desktop   # legacy: build and launch the Electron app
 npm run dist:desktop  # legacy: electron-builder packages under release/
 ```
 
-It is kept as a fallback for comparison and writes to `release/`. It is **not** the shipping desktop build; the `tauri:*` scripts above are.
+These legacy sources and scripts are retained for reference, not as a verified fallback. They write to `release/` when used and are **not** the shipping desktop build; the `tauri:*` scripts above are. The root package entry now belongs to the native npm launcher, so legacy Electron entry points may require separate adjustment before use.
 
 ## Features
 

@@ -63,7 +63,7 @@ npx @maphicalyng/revision ~/code
 - **支持的宿主：** macOS arm64/x64、Windows x64、Linux x64（glibc）。**本版本不支持 musl/Alpine**；启动器会识别并明确说明，而不是稍后抛出 ELF loader 错误。
 - **信号归原生进程所有。** 启动器把 `SIGINT`/`SIGTERM`/`SIGHUP` 转发给原生进程，并原样传递其退出状态；因此停掉启动器就会停掉服务并释放端口。
 
-> **尚未发布。** 撰写本文时，原生启动器与四个平台包都还没有发布到 npm。在该版本发布前，`npm install` 仍可能解析到上一版基于 Node 的包——请以实际 release/渠道为准。本文不主张这些新二进制现在就能从 npm 安装。
+> **自 0.6.0 起提供。** 原生启动器与四个平台包取代了早期 npm 版本使用的 Node 后端。请使用 0.6.0 或更高版本获取本文描述的原生实现。
 
 ### Homebrew（桌面应用）
 
@@ -148,7 +148,7 @@ revision 0.6.0
 
 ### 手动安装 macOS DMG
 
-发布的 DMG 未签名且未经公证，因此 macOS 可能会阻止下载后的应用直接打开。打开 DMG 并将 `revision.app` 复制到 `/Applications` 后，请移除其隔离属性：
+发布的 DMG 未使用 Apple Developer ID 证书签名且未经公证，因此 macOS 可能会阻止下载后的应用直接打开。打开 DMG 并将 `revision.app` 复制到 `/Applications` 后，请移除其隔离属性：
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/revision.app
@@ -202,7 +202,7 @@ target/<triple>/release/bundle/
   appimage/…                             # Linux 目标
 ```
 
-实测体积：本次构建的 macOS arm64 DMG 为 **4,686,058 字节**（`.pi/reports/final-build-verification.md`）。这只是单一宿主构建的结果；各目标产物体积不同，Windows 与 Linux 安装包未在本机构建或验证。
+实测体积：本次构建的 macOS arm64 DMG 为 **4,686,058 字节**。这只是单一宿主构建的结果；各目标产物体积不同，Windows 与 Linux 安装包未在本机构建或验证。
 
 **签名。** 未配置签名身份（`APPLE_SIGNING_IDENTITY`，或 `bundle.macOS.signingIdentity`）时，macOS 包只带链接器生成的 ad-hoc 签名（`-`）。ad-hoc 签名能封存 bundle 供本地校验，但它**不是** Developer ID 签名，也**不是**公证。公开分发仍需 Apple Developer ID 证书、公证以及 CI 发布流程；Windows 分发需要代码签名。仓库中不含任何签名凭证。
 
@@ -213,7 +213,7 @@ npm run dev:desktop   # legacy：构建并启动 Electron 应用
 npm run dist:desktop  # legacy：electron-builder 在 release/ 下打包
 ```
 
-它作为对照用的回退方案保留，产物写入 `release/`；它**不是**当前交付的桌面构建，交付路径是上面的 `tauri:*` 脚本。
+这些旧源码和脚本仅供对照参考，不是已经验证的回退路径；使用时产物写入 `release/`，并且**不是**当前交付的桌面构建，交付路径是上面的 `tauri:*` 脚本。根包入口现已属于原生 npm 启动器，旧 Electron 入口在使用前可能需要单独调整。
 
 ## 功能
 

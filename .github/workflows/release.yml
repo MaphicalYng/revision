@@ -68,6 +68,7 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Check versions and generated UI
         run: |
+          npm run build
           node scripts/sync-version.mjs --check
           npm run tauri:check
           node scripts/package-tauri.mjs --check \
@@ -166,6 +167,8 @@ jobs:
             patchelf libfuse2 xdg-utils
       - name: Install JavaScript build dependencies
         run: npm ci --ignore-scripts
+      - name: Build generated sources
+        run: npm run build
       - name: Build and stage the native npm package
         env:
           TARGET: ${{ matrix.target }}

@@ -221,9 +221,9 @@ jobs:
           const source = `${bundleDir}/${matches[0]}`;
           const assetName =
             `revision-${version}-${process.env.ASSET_SUFFIX}`;
-          const assetPath = `dist/desktop/${assetName}`;
-          mkdirSync('dist/desktop', { recursive: true });
-          mkdirSync('dist/npm', { recursive: true });
+          const assetPath = `release-desktop/${assetName}`;
+          mkdirSync('release-desktop', { recursive: true });
+          mkdirSync('release-npm', { recursive: true });
           copyFileSync(source, assetPath);
           if (statSync(assetPath).size === 0) {
             throw new Error(`${assetName} is empty`);
@@ -231,7 +231,7 @@ jobs:
           const digest = createHash('sha256')
             .update(readFileSync(source))
             .digest('hex');
-          writeFileSync('dist/npm/build-metadata.json', JSON.stringify({
+          writeFileSync('release-npm/build-metadata.json', JSON.stringify({
             commit: process.env.SOURCE_COMMIT,
             target: process.env.TARGET,
             npmPackage: process.env.NPM_PACKAGE,
@@ -242,17 +242,17 @@ jobs:
           NODE
           npm pack "./npm/${NPM_PACKAGE}" \
             --ignore-scripts \
-            --pack-destination dist/npm
+            --pack-destination release-npm
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-${{ matrix.id }}
-          path: dist/desktop/
+          path: release-desktop/
           if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: npm-${{ matrix.id }}
-          path: dist/npm/
+          path: release-npm/
           if-no-files-found: error
           retention-days: 7
 

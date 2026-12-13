@@ -1,0 +1,327 @@
+name: Release builds (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Full 40-character commit SHA to build"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: manual-release-${{ inputs.commit }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+  NPM_CONFIG_FETCH_RETRIES: "5"
+  NPM_CONFIG_FETCH_RETRY_MAXTIMEOUT: "120000"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - name: Validate the immutable source revision
+        env:
+          SOURCE_COMMIT: ${{ inputs.commit }}
+        run: |
+          [[ "$SOURCE_COMMIT" =~ ^[0-9a-f]{40}$ ]] || {
+            echo "commit must be a full lowercase 40-character SHA" >&2
+            exit 2
+          }
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+      - name: Confirm the checked-out revision
+        env:
+          SOURCE_COMMIT: ${{ inputs.commit }}
+        run: test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: swatinem/rust-cache@v2
+        with:
+          key: verify
+      - name: Install Tauri Linux prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential curl wget file \
+            libwebkit2gtk-4.1-dev libxdo-dev libssl-dev \
+            libayatana-appindicator3-dev librsvg2-dev \
+            patchelf libfuse2 xdg-utils
+      - name: Install JavaScript build dependencies
+        run: npm ci --ignore-scripts
+      - name: Check versions and generated UI
+        run: |
+          node scripts/sync-version.mjs --check
+          npm run tauri:check
+          node scripts/package-tauri.mjs --check \
+            --target x86_64-unknown-linux-gnu
+      - name: Check Rust
+        run: |
+          cargo fmt --all --check
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo test --workspace
+      - name: Run Node and golden contract tests
+        run: |
+          npm test
+          npm run test:golden:rust
+      - name: Package the npm launcher for inspection
+        run: |
+          mkdir -p artifacts/npm-main
+          npm pack --ignore-scripts --pack-destination artifacts/npm-main
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-main
+          path: artifacts/npm-main/
+          if-no-files-found: error
+          retention-days: 7
+
+  build:
+    needs: verify
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: macos-arm64
+            runner: macos-15
+            target: aarch64-apple-darwin
+            npm_package: darwin-arm64
+            signing_identity: "-"
+            desktop_dir: dmg
+            desktop_ext: .dmg
+            desktop_marker: _aarch64.dmg
+            asset_suffix: mac-arm64.dmg
+          - id: macos-x64
+            runner: macos-15-intel
+            target: x86_64-apple-darwin
+            npm_package: darwin-x64
+            signing_identity: "-"
+            desktop_dir: dmg
+            desktop_ext: .dmg
+            desktop_marker: _x64.dmg
+            asset_suffix: mac-x64.dmg
+          - id: windows-x64
+            runner: windows-latest
+            target: x86_64-pc-windows-msvc
+            npm_package: win32-x64
+            signing_identity: ""
+            desktop_dir: nsis
+            desktop_ext: .exe
+            desktop_marker: _x64-setup.exe
+            asset_suffix: win-x64.exe
+          - id: linux-x64
+            runner: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            npm_package: linux-x64
+            signing_identity: ""
+            desktop_dir: appimage
+            desktop_ext: .AppImage
+            desktop_marker: _amd64.AppImage
+            asset_suffix: linux-x86_64.AppImage
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+      - name: Confirm the checked-out revision
+        env:
+          SOURCE_COMMIT: ${{ inputs.commit }}
+        run: test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - name: Install Tauri Linux prerequisites
+        if: matrix.id == 'linux-x64'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential curl wget file \
+            libwebkit2gtk-4.1-dev libxdo-dev libssl-dev \
+            libayatana-appindicator3-dev librsvg2-dev \
+            patchelf libfuse2 xdg-utils
+      - name: Install JavaScript build dependencies
+        run: npm ci --ignore-scripts
+      - name: Build and stage the native npm package
+        env:
+          TARGET: ${{ matrix.target }}
+        run: node scripts/package-native.mjs --target "$TARGET"
+      - name: Build and validate the desktop bundle
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ matrix.signing_identity }}
+          TARGET: ${{ matrix.target }}
+        run: npm run tauri:build -- --target "$TARGET"
+      - name: Collect release artifacts and verify their source
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+          NPM_PACKAGE: ${{ matrix.npm_package }}
+          DESKTOP_DIR: ${{ matrix.desktop_dir }}
+          DESKTOP_EXT: ${{ matrix.desktop_ext }}
+          DESKTOP_MARKER: ${{ matrix.desktop_marker }}
+          ASSET_SUFFIX: ${{ matrix.asset_suffix }}
+          SOURCE_COMMIT: ${{ inputs.commit }}
+        run: |
+          node --input-type=module <<'NODE'
+          import {
+            copyFileSync,
+            mkdirSync,
+            readdirSync,
+            readFileSync,
+            statSync,
+            writeFileSync,
+          } from 'node:fs';
+          import { createHash } from 'node:crypto';
+
+          const version = JSON.parse(
+            readFileSync('package.json', 'utf8'),
+          ).version;
+          const bundleDir =
+            `target/${process.env.TARGET}` +
+            `/release/bundle/${process.env.DESKTOP_DIR}`;
+          const matches = readdirSync(bundleDir).filter(
+            (name) =>
+              name.endsWith(process.env.DESKTOP_EXT) &&
+              name.includes(process.env.DESKTOP_MARKER),
+          );
+          if (matches.length !== 1) {
+            throw new Error(
+              `expected one ${process.env.DESKTOP_MARKER} ` +
+              `bundle in ${bundleDir}; got ${matches.join(', ')}`,
+            );
+          }
+          const source = `${bundleDir}/${matches[0]}`;
+          const assetName =
+            `revision-${version}-${process.env.ASSET_SUFFIX}`;
+          const assetPath = `dist/desktop/${assetName}`;
+          mkdirSync('dist/desktop', { recursive: true });
+          mkdirSync('dist/npm', { recursive: true });
+          copyFileSync(source, assetPath);
+          if (statSync(assetPath).size === 0) {
+            throw new Error(`${assetName} is empty`);
+          }
+          const digest = createHash('sha256')
+            .update(readFileSync(source))
+            .digest('hex');
+          writeFileSync('dist/npm/build-metadata.json', JSON.stringify({
+            commit: process.env.SOURCE_COMMIT,
+            target: process.env.TARGET,
+            npmPackage: process.env.NPM_PACKAGE,
+            desktopAsset: assetName,
+            desktopSha256: digest,
+          }, null, 2) + '\n');
+          console.log(`${assetName}: ${digest}`);
+          NODE
+          npm pack "./npm/${NPM_PACKAGE}" \
+            --ignore-scripts \
+            --pack-destination dist/npm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.id }}
+          path: dist/desktop/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-${{ matrix.id }}
+          path: dist/npm/
+          if-no-files-found: error
+          retention-days: 7
+
+  release-assets:
+    needs: build
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
+          path: dist/release
+          merge-multiple: true
+      - name: Verify the complete historical asset matrix
+        env:
+          SOURCE_COMMIT: ${{ inputs.commit }}
+        run: |
+          node --input-type=module <<'NODE'
+          import {
+            readFileSync,
+            readdirSync,
+            writeFileSync,
+          } from 'node:fs';
+          import { createHash } from 'node:crypto';
+
+          const version = JSON.parse(
+            readFileSync('package.json', 'utf8'),
+          ).version;
+          const suffixes = [
+            'mac-arm64.dmg',
+            'mac-x64.dmg',
+            'win-x64.exe',
+            'linux-x86_64.AppImage',
+          ];
+          const expected = suffixes
+            .map((suffix) => `revision-${version}-${suffix}`)
+            .sort();
+          const actual = readdirSync('dist/release').sort();
+          if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+            throw new Error(
+              `asset mismatch: expected ${expected.join(', ')}; ` +
+              `got ${actual.join(', ')}`,
+            );
+          }
+          const checksums = actual.map((name) => {
+            const digest = createHash('sha256')
+              .update(readFileSync(`dist/release/${name}`))
+              .digest('hex');
+            return `${digest}  ${name}`;
+          });
+          writeFileSync(
+            'dist/release/SHA256SUMS',
+            checksums.join('\n') + '\n',
+          );
+          writeFileSync('dist/provenance.json', JSON.stringify({
+            commit: process.env.SOURCE_COMMIT,
+            version,
+            assets: actual,
+          }, null, 2) + '\n');
+          console.log(checksums.join('\n'));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: github-release-assets
+          path: |
+            dist/release/
+            dist/provenance.json
+          if-no-files-found: error
+          retention-days: 7

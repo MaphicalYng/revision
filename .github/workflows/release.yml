@@ -69,6 +69,7 @@ jobs:
       - name: Check versions and generated UI
         run: |
           npm run build
+          npm run build:tauri:ui
           node scripts/sync-version.mjs --check
           npm run tauri:check
           node scripts/package-tauri.mjs --check \

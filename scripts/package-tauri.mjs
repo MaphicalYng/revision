@@ -109,7 +109,9 @@ if (check) {
   process.exit(0);
 }
 
-const tauri = path.join(root, "node_modules/.bin/tauri");
+// Invoke the package's JS bin entry through the current Node executable.
+// Windows npm shims are .CMD files and cannot be execFile'd as Unix binaries.
+const tauri = path.join(root, "node_modules/@tauri-apps/cli/tauri.js");
 if (!existsTauriCli(tauri)) {
   fail("@tauri-apps/cli is not installed; run npm install");
 }
@@ -131,7 +133,7 @@ tauriArgs.push("--target", target.triple);
 
 console.log(`package-tauri: ${tauri} ${tauriArgs.join(" ")} (cwd apps/desktop)`);
 try {
-  execFileSync(tauri, tauriArgs, { stdio: "inherit", cwd: appDirectory });
+  execFileSync(process.execPath, [tauri, ...tauriArgs], { stdio: "inherit", cwd: appDirectory });
 } catch (error) {
   console.error(`package-tauri: ${dev ? "dev" : "build"} failed (${error.status ?? error.message})`);
   process.exit(error.status ?? 1);

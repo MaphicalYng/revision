@@ -271,7 +271,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           pattern: desktop-*
-          path: dist/release
+          path: release-assets
           merge-multiple: true
       - name: Verify the complete historical asset matrix
         env:
@@ -297,7 +297,7 @@ jobs:
           const expected = suffixes
             .map((suffix) => `revision-${version}-${suffix}`)
             .sort();
-          const actual = readdirSync('dist/release').sort();
+          const actual = readdirSync('release-assets').sort();
           if (JSON.stringify(actual) !== JSON.stringify(expected)) {
             throw new Error(
               `asset mismatch: expected ${expected.join(', ')}; ` +
@@ -306,15 +306,15 @@ jobs:
           }
           const checksums = actual.map((name) => {
             const digest = createHash('sha256')
-              .update(readFileSync(`dist/release/${name}`))
+              .update(readFileSync(`release-assets/${name}`))
               .digest('hex');
             return `${digest}  ${name}`;
           });
           writeFileSync(
-            'dist/release/SHA256SUMS',
+            'release-assets/SHA256SUMS',
             checksums.join('\n') + '\n',
           );
-          writeFileSync('dist/provenance.json', JSON.stringify({
+          writeFileSync('release-provenance.json', JSON.stringify({
             commit: process.env.SOURCE_COMMIT,
             version,
             assets: actual,
@@ -325,7 +325,7 @@ jobs:
         with:
           name: github-release-assets
           path: |
-            dist/release/
-            dist/provenance.json
+            release-assets/
+            release-provenance.json
           if-no-files-found: error
           retention-days: 7
